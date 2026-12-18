@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { storage } from './storage';
 
-const TOKEN_KEY = 'mask.auth.token';
-const USER_KEY = 'mask.auth.user';
+const TOKEN_KEY = 'mobile-app-starter-kit.auth.token';
+const USER_KEY = 'mobile-app-starter-kit.auth.user';
 
 export interface User {
   id: number;

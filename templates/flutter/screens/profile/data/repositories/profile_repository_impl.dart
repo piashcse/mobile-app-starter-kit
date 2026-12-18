@@ -10,17 +10,24 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<UserProfile> getProfile() async {
     final response = await _apiClient.get('/user/profile');
-    return UserProfile.fromJson(Map<String, dynamic>.from(response.data));
+    final data = response.data;
+    if (data is! Map) {
+      throw Exception('Invalid profile response');
+    }
+    return UserProfile.fromJson(Map<String, dynamic>.from(data));
   }
 
   @override
   Future<void> updateProfile(UserProfile profile) async {
-    await _apiClient.put('/user/profile', data: {
-      'name': profile.name,
-      'email': profile.email,
-      'phone': profile.phone,
-      'bio': profile.bio,
-      'location': profile.location,
-    });
+    await _apiClient.put(
+      '/user/profile',
+      data: {
+        'name': profile.name,
+        'email': profile.email,
+        'phone': profile.phone,
+        'bio': profile.bio,
+        'location': profile.location,
+      },
+    );
   }
 }

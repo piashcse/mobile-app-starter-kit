@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _localeKey = 'mask.locale';
+const _localeKey = 'mobile-app-starter-kit.locale';
 
 class LocaleController extends Notifier<Locale?> {
   @override
@@ -30,5 +30,6 @@ class LocaleController extends Notifier<Locale?> {
   }
 }
 
-final localeProvider =
-    NotifierProvider<LocaleController, Locale?>(LocaleController.new);
+final localeProvider = NotifierProvider<LocaleController, Locale?>(
+  LocaleController.new,
+);

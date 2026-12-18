@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
+import 'app_logger.dart';
 
 abstract interface class Analytics {
   void track(String event, [Map<String, Object?> properties]);
@@ -11,12 +12,9 @@ class DebugAnalytics implements Analytics {
   @override
   void track(String event, [Map<String, Object?> properties = const {}]) {
     if (AppConfig.analyticsEnabled) {
-      // ignore: avoid_print
-      print('[analytics] $event $properties');
+      AppLogger.debug('[analytics] $event $properties');
     }
   }
 }
 
-final analyticsProvider = Provider<Analytics>(
-  (ref) => const DebugAnalytics(),
-);
+final analyticsProvider = Provider<Analytics>((ref) => const DebugAnalytics());

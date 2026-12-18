@@ -21,26 +21,28 @@ class AboutScreen extends StatelessWidget {
             Text('{{appTitle}}', style: Theme.of(context).textTheme.headlineLarge),
             const SizedBox(height: 4),
             Text(
-              l10n.t('common.version', {
-                'version': about['version'] as String,
-              }),
+              l10n.t('common.version', {'version': about['version'] as String}),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 24),
             AppCard(
               child: Text(
                 l10n.t('about.description'),
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(height: 1.5),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(height: 1.5),
               ),
             ),
             const SizedBox(height: 16),
             AppCard(
               child: Column(
                 children: [
-                  _row(context, '🌐', l10n.t('common.website'), about['website'] as String),
+                  _row(
+                    context,
+                    '🌐',
+                    l10n.t('common.website'),
+                    about['website'] as String,
+                  ),
                   Divider(color: Theme.of(context).colorScheme.outlineVariant),
                   _row(
                     context,
@@ -84,14 +86,19 @@ class AboutScreen extends StatelessWidget {
   Widget _row(BuildContext context, String icon, String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(children: [
-        Text(icon, style: const TextStyle(fontSize: 20)),
-        const SizedBox(width: 12),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-          Text(value, style: Theme.of(context).textTheme.bodyLarge),
-        ]),
-      ]),
+      child: Row(
+        children: [
+          Text(icon, style: const TextStyle(fontSize: 20)),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
+              Text(value, style: Theme.of(context).textTheme.bodyLarge),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

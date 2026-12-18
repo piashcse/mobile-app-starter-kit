@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-const _tokenKey = 'mask.auth.token';
+const _tokenKey = 'mobile-app-starter-kit.auth.token';
+const _secureStorage = FlutterSecureStorage();
 
 class AuthState {
   final bool isAuthenticated;
@@ -20,27 +21,30 @@ class AuthState {
 class AuthController extends Notifier<AuthState> {
   @override
   AuthState build() {
-    _hydrate();
+    Future.microtask(_hydrate);
     return const AuthState();
   }
 
   Future<void> _hydrate() async {
-    final prefs = await SharedPreferences.getInstance();
+    String? token;
+    try {
+      token = await _secureStorage.read(key: _tokenKey);
+    } catch (_) {
+      token = null;
+    }
     state = AuthState(
-      isAuthenticated: prefs.getString(_tokenKey) != null,
+      isAuthenticated: token != null && token.isNotEmpty,
       isLoading: false,
     );
   }
 
   Future<void> signIn(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, token);
+    await _secureStorage.write(key: _tokenKey, value: token);
     state = const AuthState(isAuthenticated: true, isLoading: false);
   }
 
   Future<void> signOut() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_tokenKey);
+    await _secureStorage.delete(key: _tokenKey);
     state = const AuthState(isAuthenticated: false, isLoading: false);
   }
 }

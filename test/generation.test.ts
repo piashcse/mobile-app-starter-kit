@@ -92,21 +92,13 @@ describe('generated projects', () => {
         files.some((file) => file.includes(`${path.sep}.gradle${path.sep}`))
       ).toBe(false);
 
+      const handlebarsPattern =
+        /\{\{(?:#|\/|else\b|[A-Za-z][\w.]*)\}\}|\{\{[#/]/;
       for (const { file, content } of await textFiles(dir)) {
-        for (const marker of [
-          '{{projectName}}',
-          '{{appTitle}}',
-          '{{postAuthRoute}}',
-          '{{onboardingRoute}}',
-          '{{#if',
-          '{{/if',
-          '{{#each',
-          '{{/each',
-        ]) {
-          expect(content, `unrendered ${marker} in ${file}`).not.toContain(
-            marker
-          );
-        }
+        expect(
+          handlebarsPattern.test(content),
+          `unrendered Handlebars placeholder in ${file}`
+        ).toBe(false);
       }
     }
   });
@@ -143,6 +135,12 @@ describe('generated projects', () => {
     expect(await fs.pathExists(path.join(dir, 'design-tokens.json'))).toBe(
       true
     );
+    const metadata = await fs.readJson(
+      path.join(dir, '.mobile-app-starter-kit.json')
+    );
+    expect(metadata.framework).toBe('expo');
+    expect(metadata.screens).toEqual(DEFAULT_SCREENS);
+    expect(Object.keys(metadata.files).length).toBeGreaterThan(10);
 
     // Every route import must resolve with exact file casing.
     const routes = (await walk(path.join(dir, 'app'))).filter((file) =>
@@ -181,12 +179,6 @@ describe('generated projects', () => {
       await fs.pathExists(path.join(dir, 'src', 'i18n', 'I18nProvider.tsx'))
     ).toBe(true);
     expect(signIn).toContain('LanguageSwitcher');
-    expect(
-      await fs.pathExists(path.join(dir, 'src', 'i18n', 'catalogs.ts'))
-    ).toBe(true);
-    expect(
-      await fs.pathExists(path.join(dir, 'src', 'i18n', 'I18nProvider.tsx'))
-    ).toBe(true);
   });
 
   it('generates a valid Flutter project', async () => {
@@ -539,7 +531,7 @@ describe('generated projects', () => {
     await modernizeDesignSystem(dir);
 
     const pubspec = await fs.readFile(path.join(dir, 'pubspec.yaml'), 'utf-8');
-    expect(pubspec).toContain('material_ui: ^1.11.1');
+    expect(pubspec).toContain('material_ui: ^1.14.0');
     expect(pubspec).not.toContain('flutter_localizations:');
     expect(pubspec).not.toContain('intl:');
 
@@ -561,6 +553,185 @@ describe('generated projects', () => {
     );
     expect(screen).toContain('package:material_ui/material_ui.dart');
     expect(screen).not.toContain('package:flutter/material.dart');
+  });
+
+  it('renders Flutter signup navigation and validates inputs', async () => {
+    const dir = await generate('flutter', ['signin', 'signup', 'profile']);
+    const signup = await fs.readFile(
+      path.join(
+        dir,
+        'lib',
+        'features',
+        'signup',
+        'presentation',
+        'signup_screen.dart'
+      ),
+      'utf-8'
+    );
+    expect(signup).not.toContain('{{');
+    expect(signup).toContain("context.go('/signin')");
+    expect(signup).toContain('validation.passwordsDoNotMatch');
+  });
+
+  it('never picks change-password as the post-auth landing screen', async () => {
+    const screens = ['signin', 'change-password', 'profile'];
+    const expo = await generate('expo', screens);
+    const index = await fs.readFile(
+      path.join(expo, 'app', 'index.tsx'),
+      'utf-8'
+    );
+    expect(index).toContain('/(main)/profile');
+    expect(index).not.toContain('/(main)/change-password');
+
+    const flutter = await generate('flutter', screens);
+    const signIn = await fs.readFile(
+      path.join(
+        flutter,
+        'lib',
+        'features',
+        'signin',
+        'presentation',
+        'signin_screen.dart'
+      ),
+      'utf-8'
+    );
+    expect(signIn).toContain("context.go('/profile')");
+
+    const kmp = await generate('kmp', screens);
+    const nav = await fs.readFile(
+      path.join(
+        kmp,
+        'composeApp',
+        'src',
+        'commonMain',
+        'kotlin',
+        'navigation',
+        'AppNavigation.kt'
+      ),
+      'utf-8'
+    );
+    expect(nav).toContain('onSignInSuccess = { resetTo(Profile) }');
+  });
+
+  it('sends KMP onboarding and signup to the sign-in flow', async () => {
+    const dir = await generate('kmp', [
+      'onboarding',
+      'signin',
+      'signup',
+      'profile',
+    ]);
+    const nav = await fs.readFile(
+      path.join(
+        dir,
+        'composeApp',
+        'src',
+        'commonMain',
+        'kotlin',
+        'navigation',
+        'AppNavigation.kt'
+      ),
+      'utf-8'
+    );
+    expect(nav).toContain('onFinish = { resetTo(SignIn) }');
+    expect(nav).toContain('onSuccess = { resetTo(SignIn) }');
+    expect(
+      await fs.pathExists(
+        path.join(
+          dir,
+          'composeApp',
+          'src',
+          'commonMain',
+          'kotlin',
+          'core',
+          'auth',
+          'AuthStore.kt'
+        )
+      )
+    ).toBe(true);
+  });
+
+  it('escapes KMP string resources compatibly with Compose resources', async () => {
+    const dir = await generate('kmp', ['signin']);
+    const strings = await fs.readFile(
+      path.join(
+        dir,
+        'composeApp',
+        'src',
+        'commonMain',
+        'composeResources',
+        'values',
+        'strings.xml'
+      ),
+      'utf-8'
+    );
+    expect(strings).toContain("Don't have an account?");
+    expect(strings).not.toContain("Don\\'t");
+  });
+
+  it('hides KMP auth links when the target screen is omitted', async () => {
+    const dir = await generate('kmp', ['signin', 'profile']);
+    const signIn = await fs.readFile(
+      path.join(
+        dir,
+        'composeApp',
+        'src',
+        'commonMain',
+        'kotlin',
+        'features',
+        'signin',
+        'view',
+        'SignInScreen.kt'
+      ),
+      'utf-8'
+    );
+    expect(signIn).not.toContain('auth_sign_in_sign_up_action');
+    expect(signIn).not.toContain('auth_sign_in_forgot_password');
+  });
+
+  it('rejects onboarding-only projects', async () => {
+    const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mask-test-'));
+    tempDirs.push(outputDir);
+    await expect(
+      generateProject({
+        name: 'Solo Onboarding',
+        framework: 'expo',
+        screens: ['onboarding'],
+        packageName: 'com.acme.cool',
+        outputDir,
+      })
+    ).rejects.toThrow(/Onboarding cannot be generated on its own/);
+  });
+
+  it('refuses to overwrite arbitrary non-generated folders with force', async () => {
+    const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mask-test-'));
+    tempDirs.push(outputDir);
+    await fs.writeFile(
+      path.join(outputDir, 'important.txt'),
+      'keep me',
+      'utf-8'
+    );
+    await expect(
+      generateProject({
+        name: 'My App',
+        framework: 'kmp',
+        screens: ['signin', 'profile'],
+        packageName: 'com.acme.cool',
+        outputDir,
+        force: true,
+      })
+    ).rejects.toThrow(/not generated by Mobile App Starter Kit/);
+    expect(
+      await fs.readFile(path.join(outputDir, 'important.txt'), 'utf-8')
+    ).toBe('keep me');
+  });
+
+  it('does not HTML-escape screen names in generated READMEs', async () => {
+    for (const framework of ['expo', 'flutter', 'kmp'] as const) {
+      const dir = await generate(framework, ['signin', 'terms']);
+      const readme = await fs.readFile(path.join(dir, 'README.md'), 'utf-8');
+      expect(readme).toContain('Terms & Conditions');
+      expect(readme).not.toContain('Terms &amp; Conditions');
+    }
   });
 
   it('emits identical design tokens on every platform', async () => {

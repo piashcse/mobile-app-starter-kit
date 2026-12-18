@@ -2,6 +2,7 @@ import path from 'path';
 import fs from 'fs-extra';
 import Handlebars from 'handlebars';
 import { fileURLToPath } from 'url';
+import type { TemplateContext } from '../config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,7 +37,7 @@ export function getTemplatesDir(): string {
  */
 export function renderTemplate(
   templatePath: string,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): string {
   const templateContent = fs.readFileSync(templatePath, 'utf-8');
   const template = Handlebars.compile(templateContent);
@@ -50,7 +51,7 @@ export function renderTemplate(
 export async function copyTemplateFile(
   src: string,
   dest: string,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   await fs.ensureDir(path.dirname(dest));
 
@@ -64,11 +65,21 @@ export async function copyTemplateFile(
     }
   } catch (error) {
     throw new Error(
-      `Failed to render template "${path.relative(getTemplatesDir(), src)}": ${
-        (error as Error).message
-      }`
+      `Failed to render template "${path.relative(getTemplatesDir(), src)}": ${getErrorMessage(error)}`
     );
   }
+}
+
+/** Safely extract a message from unknown thrown values. */
+export function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Read the kebab screen id back from a template context case object. */
+export function screenIdFromCases(value: unknown): string | null {
+  if (!value || typeof value !== 'object') return null;
+  const kebab = (value as { kebab?: unknown }).kebab;
+  return typeof kebab === 'string' ? kebab : null;
 }
 
 /**
@@ -78,7 +89,7 @@ export async function copyTemplateFile(
 export async function copyTemplateDir(
   srcDir: string,
   destDir: string,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   const entries = await fs.readdir(srcDir, { withFileTypes: true });
 

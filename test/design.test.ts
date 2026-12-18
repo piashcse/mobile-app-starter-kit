@@ -3,6 +3,7 @@ import {
   catalogs,
   supportedLocales,
   translate,
+  type LocaleCode,
 } from '../src/design/strings.js';
 import {
   componentTokens,
@@ -57,6 +58,8 @@ describe('localization catalogs', () => {
   });
 
   it('falls back to English for unknown locales', () => {
-    expect(translate('es', 'auth.signIn.demo')).toContain('test@example.com');
+    expect(translate('fr' as LocaleCode, 'auth.signIn.title')).toBe(
+      'Welcome Back'
+    );
   });
 });

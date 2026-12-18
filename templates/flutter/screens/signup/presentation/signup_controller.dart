@@ -8,8 +8,14 @@ class SignUpState {
 
   const SignUpState({this.isLoading = false, this.error});
 
-  SignUpState copyWith({bool? isLoading, String? error}) =>
-      SignUpState(isLoading: isLoading ?? this.isLoading, error: error);
+  SignUpState copyWith({
+    bool? isLoading,
+    String? error,
+    bool clearError = false,
+  }) => SignUpState(
+    isLoading: isLoading ?? this.isLoading,
+    error: clearError ? null : (error ?? this.error),
+  );
 }
 
 class SignUpController extends Notifier<SignUpState> {
@@ -23,13 +29,13 @@ class SignUpController extends Notifier<SignUpState> {
     required String email,
     required String password,
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
       await _signUp(name: name, email: email, password: password);
       state = state.copyWith(isLoading: false);
       return true;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+    } catch (_) {
+      state = state.copyWith(isLoading: false, error: 'auth.signUp.error');
       return false;
     }
   }

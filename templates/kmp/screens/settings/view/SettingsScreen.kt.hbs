@@ -55,7 +55,7 @@ fun SettingsScreen(
         }
         item {
             ToggleRow("🌙", stringResource(Res.string.settings_dark_mode), themeController.isDark) {
-                themeController.isDark = it
+                themeController.setDarkMode(it)
             }
         }
         item {

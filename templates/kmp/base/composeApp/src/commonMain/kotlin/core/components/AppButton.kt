@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import core.theme.AppColors
-import core.theme.AppRadii
 import core.theme.AppSizes
 
 @Composable
@@ -38,14 +37,14 @@ fun AppButton(
             onClick = onClick,
             enabled = enabled && !isLoading,
             modifier = modifier.fillMaxWidth().height(AppSizes.buttonHeight),
-            shape = RoundedCornerShape(AppRadii.md),
+            shape = RoundedCornerShape(AppSizes.buttonRadius),
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.primary,
             ),
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(AppSizes.icon),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -60,7 +59,7 @@ fun AppButton(
         modifier = modifier
             .fillMaxWidth()
             .height(AppSizes.buttonHeight)
-            .clip(RoundedCornerShape(AppRadii.md))
+            .clip(RoundedCornerShape(AppSizes.buttonRadius))
             .background(
                 Brush.horizontalGradient(
                     colors = listOf(AppColors.GradientStart, AppColors.GradientEnd),
@@ -71,7 +70,7 @@ fun AppButton(
             onClick = onClick,
             enabled = enabled && !isLoading,
             modifier = Modifier.fillMaxSize(),
-            shape = RoundedCornerShape(AppRadii.md),
+            shape = RoundedCornerShape(AppSizes.buttonRadius),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Transparent,
                 contentColor = AppColors.OnPrimary,
@@ -81,7 +80,7 @@ fun AppButton(
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(AppSizes.icon),
                     strokeWidth = 2.dp,
                     color = AppColors.OnPrimary,
                 )

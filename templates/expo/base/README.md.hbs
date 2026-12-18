@@ -25,7 +25,7 @@ npx expo prebuild
 ## Included screens
 
 {{#each screens}}
-- {{name}}
+- {{{name}}}
 {{/each}}
 
 ## Design system & localization
@@ -53,12 +53,13 @@ requests using `fetchBaseQuery` in `src/api/baseApi.ts`, then delete
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm start` | Start the Expo dev server |
-| `npm run android` | Start on Android |
-| `npm run ios` | Start on iOS |
-| `npm run web` | Start on the web |
-| `npm run typecheck` | TypeScript check |
-| `npm test` | Jest unit tests |
-| `npm run lint` | ESLint |
+| Command                | Description               |
+| ---------------------- | ------------------------- |
+| `npm start`            | Start the Expo dev server |
+| `npm run android`      | Start on Android          |
+| `npm run ios`          | Start on iOS              |
+| `npm run web`          | Start on the web          |
+| `npm run typecheck`    | TypeScript check          |
+| `npm test`             | Jest unit tests           |
+| `npm run lint`         | ESLint                    |
+| `npm run format:check` | Prettier check            |

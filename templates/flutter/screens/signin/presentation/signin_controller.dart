@@ -14,10 +14,15 @@ class SignInState {
     this.isAuthenticated = false,
   });
 
-  SignInState copyWith({bool? isLoading, String? error, bool? isAuthenticated}) {
+  SignInState copyWith({
+    bool? isLoading,
+    String? error,
+    bool clearError = false,
+    bool? isAuthenticated,
+  }) {
     return SignInState(
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      error: clearError ? null : (error ?? this.error),
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
     );
   }
@@ -29,16 +34,19 @@ class SignInController extends Notifier<SignInState> {
   @override
   SignInState build() => const SignInState();
 
-  Future<bool> signIn(String email, String password) async {
-    state = state.copyWith(isLoading: true, error: null);
+  Future<String?> signIn(String email, String password) async {
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
-      await _signIn(email, password);
+      final token = await _signIn(email, password);
       ref.read(analyticsProvider).track('sign_in');
       state = state.copyWith(isLoading: false, isAuthenticated: true);
-      return true;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-      return false;
+      return token;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'auth.signIn.error.invalidCredentials',
+      );
+      return null;
     }
   }
 }

@@ -63,8 +63,6 @@ const en = {
   'auth.signIn.passwordLabel': 'Password',
   'auth.signIn.passwordPlaceholder': 'Enter your password',
   'auth.signIn.submit': 'Sign In',
-  'auth.signIn.showPassword': 'Show password',
-  'auth.signIn.hidePassword': 'Hide password',
   'auth.signIn.forgotPassword': 'Forgot Password?',
   'auth.signIn.signUpPrompt': "Don't have an account?",
   'auth.signIn.signUpAction': 'Sign Up',
@@ -149,7 +147,7 @@ const en = {
 
   // About
   'about.description':
-    'A modern mobile app built with Compose Multiplatform and MVVM architecture.',
+    'A modern mobile app built with a clean, scalable architecture.',
 
   // Legal content
   'legal.privacyPolicy': `Privacy Policy
@@ -224,8 +222,6 @@ const es: Record<TranslationKey, string> = {
   'auth.signIn.passwordLabel': 'Contraseña',
   'auth.signIn.passwordPlaceholder': 'Ingresa tu contraseña',
   'auth.signIn.submit': 'Iniciar sesión',
-  'auth.signIn.showPassword': 'Mostrar contraseña',
-  'auth.signIn.hidePassword': 'Ocultar contraseña',
   'auth.signIn.forgotPassword': '¿Olvidaste tu contraseña?',
   'auth.signIn.signUpPrompt': '¿No tienes una cuenta?',
   'auth.signIn.signUpAction': 'Registrarse',
@@ -313,7 +309,7 @@ const es: Record<TranslationKey, string> = {
 
   // About
   'about.description':
-    'Una aplicación móvil moderna creada con Compose Multiplatform y arquitectura MVVM.',
+    'Una aplicación móvil moderna creada con una arquitectura limpia y escalable.',
 
   // Legal content
   'legal.privacyPolicy': `Política de privacidad

@@ -38,8 +38,12 @@ export default function SignUpScreen() {
     if (!validate()) return;
     try {
       await register({ name, email, password }).unwrap();
+      const nextRoute = '{{#if hasSignIn}}/(auth)/signin{{else}}{{afterSignUpRoute}}{{/if}}';
       Alert.alert(t('common.success'), t('auth.signUp.successMessage'), [
-        { text: t('auth.signIn.submit'), onPress: () => router.back() },
+        {
+          text: t('common.ok'),
+          onPress: () => router.replace(nextRoute),
+        },
       ]);
     } catch (error: unknown) {
       Alert.alert(
@@ -63,7 +67,6 @@ export default function SignUpScreen() {
         autoCapitalize="words"
         error={errors.name}
       />
-
       <AppInput
         label={t('auth.signIn.emailLabel')}
         placeholder={t('auth.signIn.emailPlaceholder')}
@@ -73,41 +76,43 @@ export default function SignUpScreen() {
         autoCapitalize="none"
         error={errors.email}
       />
-
       <AppInput
         label={t('auth.signIn.passwordLabel')}
         placeholder={t('auth.signUp.passwordPlaceholder')}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
+        showPasswordLabel={t('common.showPassword')}
+        hidePasswordLabel={t('common.hidePassword')}
         error={errors.password}
       />
-
       <AppInput
         label={t('auth.signUp.confirmPasswordLabel')}
         placeholder={t('auth.signUp.confirmPasswordPlaceholder')}
         value={confirmPassword}
         onChangeText={setConfirmPassword}
         secureTextEntry
+        showPasswordLabel={t('common.showPassword')}
+        hidePasswordLabel={t('common.hidePassword')}
         error={errors.confirmPassword}
       />
-
       <AppButton
         title={t('auth.signUp.submit')}
         onPress={handleSignUp}
         loading={isLoading}
         size="lg"
       />
-
+{{#if hasSignIn}}
       <View style={styles.footer}>
         <Text style={styles.footerText}>{t('auth.signUp.signInPrompt')}</Text>
         <AppButton
           title={t('auth.signUp.signInAction')}
-          onPress={() => router.back()}
+          onPress={() => router.replace('/(auth)/signin')}
           variant="ghost"
           size="sm"
         />
       </View>
+{{/if}}
     </AuthScreen>
   );
 }

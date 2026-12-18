@@ -1,7 +1,7 @@
 import inquirer from 'inquirer';
 import path from 'path';
 import fs from 'fs-extra';
-import { spawnSync } from 'child_process';
+import { spawnSync, type SpawnSyncReturns } from 'child_process';
 import {
   DEFAULT_SCREENS,
   FRAMEWORKS,
@@ -9,7 +9,7 @@ import {
   type Framework,
   type ProjectConfig,
 } from '../config.js';
-import { logger, fail } from '../utils/logger.js';
+import { logger, fail, CliError } from '../utils/logger.js';
 import {
   parseScreenList,
   validateFramework,
@@ -17,8 +17,8 @@ import {
   validateProjectName,
   validateScreens,
 } from '../utils/validator.js';
-import { deriveProjectNames } from '../utils/file.js';
-import { generateProject } from '../generator.js';
+import { deriveProjectNames, getErrorMessage } from '../utils/file.js';
+import { assertSafeOutputDir, generateProject } from '../generator.js';
 
 export interface InitOptions {
   name?: string;
@@ -51,7 +51,8 @@ export async function initCommand(options: InitOptions): Promise<void> {
       ? await promptUser(options)
       : resolveNonInteractive(options);
   } catch (error) {
-    fail((error as Error).message);
+    const message = getErrorMessage(error);
+    throw error instanceof CliError ? error : new CliError(message);
   }
 
   // Resolve dependency install / git preferences interactively.
@@ -100,7 +101,10 @@ export async function initCommand(options: InitOptions): Promise<void> {
     }
   }
 
-  // Guard against clobbering an existing project.
+  // Validate the destination before doing any work. Non-empty directories are
+  // replaced atomically by generateProject only when --force is passed and the
+  // existing directory is a generated project.
+  assertSafeOutputDir(config.outputDir);
   if (await fs.pathExists(config.outputDir)) {
     const files = await fs.readdir(config.outputDir);
     if (files.length > 0) {
@@ -111,14 +115,13 @@ export async function initCommand(options: InitOptions): Promise<void> {
         );
       }
       logger.warn(`Replacing existing directory ${config.outputDir}`);
-      await fs.remove(config.outputDir);
     }
   }
 
   logger.startSpinner('Generating project...');
 
   try {
-    await generateProject(config);
+    await generateProject({ ...config, force: Boolean(options.force) });
     logger.stopSpinner(true, 'Project files generated');
 
     if (install) {
@@ -132,37 +135,41 @@ export async function initCommand(options: InitOptions): Promise<void> {
     printNextSteps(config, install);
   } catch (error) {
     logger.stopSpinner(false, 'Failed to generate project');
-    logger.error((error as Error).message);
+    logger.error(getErrorMessage(error));
     process.exitCode = 1;
   }
 }
 
 function resolveNonInteractive(options: InitOptions): ProjectConfig {
-  if (!options.name) {
+  if (!options.name && !options.yes) {
     fail(
       'Missing required option --name.\n' +
         'Example: mobile-app-starter-kit init --name MyApp --framework expo --yes'
     );
   }
-  if (!options.framework) {
+  if (!options.framework && !options.yes) {
     fail(
       'Missing required option --framework.\n' +
         `Available: ${FRAMEWORKS.map((f) => f.id).join(', ')}`
     );
   }
-  return resolveConfig(options);
+  return resolveConfig({
+    ...options,
+    name: options.name ?? 'MyApp',
+    framework: options.framework ?? 'expo',
+  });
 }
 
 function resolveConfig(options: InitOptions): ProjectConfig {
-  const name = options.name!.trim();
+  const name = (options.name ?? '').trim();
   if (!validateProjectName(name)) {
     fail(
       'Invalid project name. Use letters, numbers, spaces, hyphens, or underscores (max 50 characters).'
     );
   }
 
-  const framework = options.framework as Framework;
-  if (!validateFramework(framework)) {
+  const framework = options.framework;
+  if (!framework || !validateFramework(framework)) {
     fail(
       `Invalid framework: ${options.framework}. Use: ${FRAMEWORKS.map(
         (f) => f.id
@@ -201,6 +208,7 @@ function resolveConfig(options: InitOptions): ProjectConfig {
   const outputDir = options.output
     ? path.resolve(options.output)
     : path.resolve(process.cwd(), deriveProjectNames(name).dirName);
+  assertSafeOutputDir(outputDir);
 
   return { name, framework, screens: valid, packageName, outputDir };
 }
@@ -264,11 +272,14 @@ async function promptUser(options: InitOptions): Promise<ProjectConfig> {
       ? options.name
       : answers.name
   ).trim();
-  const framework = (
+  const frameworkInput =
     options.framework && validateFramework(options.framework)
       ? options.framework
-      : answers.framework
-  ) as Framework;
+      : answers.framework;
+  if (!validateFramework(frameworkInput)) {
+    fail(`Invalid framework: ${frameworkInput}`);
+  }
+  const framework: Framework = frameworkInput;
   const packageName =
     options.packageName && validatePackageName(options.packageName)
       ? options.packageName
@@ -359,12 +370,24 @@ function initGitRepository(config: ProjectConfig, verbose?: boolean): void {
   }
 }
 
-function run(cmd: string, args: string[], cwd: string, verbose?: boolean) {
-  return spawnSync(cmd, args, {
+function run(
+  cmd: string,
+  args: string[],
+  cwd: string,
+  verbose?: boolean
+): SpawnSyncReturns<string> {
+  const result = spawnSync(cmd, args, {
     cwd,
     stdio: verbose ? 'inherit' : 'pipe',
     encoding: 'utf-8',
+    shell: process.platform === 'win32',
+    timeout: 10 * 60 * 1000,
+    maxBuffer: 10 * 1024 * 1024,
   });
+  if (result.error) {
+    logger.warn(`Could not run ${cmd}: ${getErrorMessage(result.error)}`);
+  }
+  return result;
 }
 
 function printNextSteps(config: ProjectConfig, installed: boolean): void {
@@ -377,29 +400,29 @@ function printNextSteps(config: ProjectConfig, installed: boolean): void {
     relativeDir && !relativeDir.startsWith('..')
       ? relativeDir
       : config.outputDir;
-  console.log('  Next steps:\n');
-  console.log(`  cd "${cdTarget}"`);
+  logger.log('  Next steps:\n');
+  logger.log(`  cd "${cdTarget}"`);
 
   if (config.framework === 'expo') {
-    if (!installed) console.log('  npm install');
+    if (!installed) logger.log('  npm install');
     if (!installed)
-      console.log(
+      logger.log(
         '  npx expo prebuild   # optional: generate android/ and ios/'
       );
-    console.log('  npx expo start');
+    logger.log('  npx expo start');
   } else if (config.framework === 'flutter') {
-    if (!installed) console.log('  flutter pub get');
-    console.log('  flutter run');
+    if (!installed) logger.log('  flutter pub get');
+    logger.log('  flutter run');
   } else {
-    console.log('  ./gradlew :androidApp:assembleDebug   # Android');
-    console.log(
+    logger.log('  ./gradlew :androidApp:assembleDebug   # Android');
+    logger.log(
       '  # iOS: cd iosApp && xcodegen generate && open iosApp.xcodeproj'
     );
-    console.log('  # Or open the project in Android Studio / IntelliJ IDEA');
+    logger.log('  # Or open the project in Android Studio / IntelliJ IDEA');
   }
 
   logger.blank();
-  console.log('  Demo credentials: test@example.com / password');
+  logger.log('  Demo credentials: test@example.com / password');
   logger.blank();
 
   if (config.framework === 'kmp') {

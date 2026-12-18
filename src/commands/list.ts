@@ -18,7 +18,7 @@ export function listCommand(
 
   if (type === 'screens') {
     if (options.json) {
-      console.log(JSON.stringify(SCREENS, null, 2));
+      logger.log(JSON.stringify(SCREENS, null, 2));
       return;
     }
 
@@ -34,12 +34,12 @@ export function listCommand(
     for (const category of categories) {
       const categoryScreens = SCREENS.filter((s) => s.category === category);
       if (categoryScreens.length === 0) continue;
-      console.log(chalk.bold.yellow(`\n  ${category.toUpperCase()}`));
+      logger.log(chalk.bold.yellow(`\n  ${category.toUpperCase()}`));
       for (const screen of categoryScreens) {
         const defaultTag = screen.defaultIncluded
           ? chalk.green(' (default)')
           : chalk.gray(' (opt-in)');
-        console.log(
+        logger.log(
           `    ${chalk.white(screen.id.padEnd(20))} ${chalk.gray(
             screen.description
           )}${defaultTag}`
@@ -52,16 +52,16 @@ export function listCommand(
 
   if (type === 'frameworks') {
     if (options.json) {
-      console.log(JSON.stringify(FRAMEWORKS, null, 2));
+      logger.log(JSON.stringify(FRAMEWORKS, null, 2));
       return;
     }
 
     logger.title('🛠️  Available Frameworks');
     for (const fw of FRAMEWORKS) {
-      console.log(
+      logger.log(
         `  ${chalk.bold.white(fw.id.padEnd(12))} ${chalk.cyan(fw.name)}`
       );
-      console.log(`  ${''.padEnd(12)} ${chalk.gray(fw.description)}\n`);
+      logger.log(`  ${''.padEnd(12)} ${chalk.gray(fw.description)}\n`);
     }
     return;
   }

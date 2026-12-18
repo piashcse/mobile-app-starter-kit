@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  Dimensions,
+  useWindowDimensions,
   Animated,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,14 +12,11 @@ import { ScreenWrapper, AppButton } from '../../components';
 import { makeStyles, typography, spacing } from '../../theme';
 import { useTranslation } from '../../i18n';
 
-const { width } = Dimensions.get('window');
-
-
-
 export default function OnboardingScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
+  const { width } = useWindowDimensions();
 
   const slides = [
     {
@@ -92,8 +89,10 @@ export default function OnboardingScreen() {
             setCurrentIndex(index);
           }}
           renderItem={({ item }) => (
-            <View style={styles.slide}>
-              <Text style={styles.emoji}>{item.emoji}</Text>
+            <View style={[styles.slide, { width }]}>
+              <Text style={styles.emoji} accessible={false}>
+                {item.emoji}
+              </Text>
               <Text style={styles.title}>{item.title}</Text>
               <Text style={styles.description}>{item.description}</Text>
             </View>
@@ -104,7 +103,11 @@ export default function OnboardingScreen() {
         {/* Pagination Dots */}
         <View style={styles.pagination}>
           {slides.map((_, index) => {
-            const inputRange = [(index - 1) * width, index * width, (index + 1) * width];
+            const inputRange = [
+              (index - 1) * width,
+              index * width,
+              (index + 1) * width,
+            ];
             const dotWidth = scrollX.interpolate({
               inputRange,
               outputRange: [8, 24, 8],
@@ -140,29 +143,40 @@ export default function OnboardingScreen() {
   );
 }
 
-const useStyles = makeStyles((colors) => StyleSheet.create({
-  container: { flex: 1 },
-  skipContainer: { alignItems: 'flex-end', padding: spacing.md },
-  slide: {
-    width,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-  },
-  emoji: { fontSize: 80, marginBottom: spacing.xl },
-  title: { ...typography.h1, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.md },
-  description: { ...typography.body, color: colors.textSecondary, textAlign: 'center', lineHeight: 24 },
-  pagination: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginVertical: spacing.lg,
-  },
-  dot: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primary,
-  },
-  footer: { padding: spacing.lg },
-}));
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    container: { flex: 1 },
+    skipContainer: { alignItems: 'flex-end', padding: spacing.md },
+    slide: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xl,
+    },
+    emoji: { fontSize: 80, marginBottom: spacing.xl },
+    title: {
+      ...typography.h1,
+      color: colors.textPrimary,
+      textAlign: 'center',
+      marginBottom: spacing.md,
+    },
+    description: {
+      ...typography.body,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      lineHeight: 24,
+    },
+    pagination: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginVertical: spacing.lg,
+    },
+    dot: {
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.primary,
+    },
+    footer: { padding: spacing.lg },
+  })
+);

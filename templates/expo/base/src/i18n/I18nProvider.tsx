@@ -15,7 +15,7 @@ import {
   type TranslationKey,
 } from './catalogs';
 
-const LOCALE_KEY = 'mask.locale';
+const LOCALE_KEY = 'mobile-app-starter-kit.locale';
 
 function deviceLocale(): LocaleCode {
   const code = Localization.getLocales()[0]?.languageCode;

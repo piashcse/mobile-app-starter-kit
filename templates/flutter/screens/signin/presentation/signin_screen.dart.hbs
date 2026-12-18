@@ -55,7 +55,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
 
     if (_passwordController.text.trim().isEmpty) {
-      setState(() => _passwordError = l10n.t('auth.signIn.error.passwordRequired'));
+      setState(
+        () => _passwordError = l10n.t('auth.signIn.error.passwordRequired'),
+      );
       isValid = false;
     }
 
@@ -66,13 +68,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     if (!_validate()) return;
 
     final controller = ref.read(signInControllerProvider.notifier);
-    final success = await controller.signIn(
+    final token = await controller.signIn(
       _emailController.text,
       _passwordController.text,
     );
 
-    if (success && mounted) {
-      await ref.read(authProvider.notifier).signIn('mock-session-token');
+    if (token != null && mounted) {
+      await ref.read(authProvider.notifier).signIn(token);
 {{#if canNavigateAfterAuth}}
       if (mounted) context.go('{{postAuthPath}}');
 {{/if}}
@@ -124,8 +126,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   hint: l10n.t('auth.signIn.passwordPlaceholder'),
                   controller: _passwordController,
                   obscureText: true,
-                  showPasswordLabel: l10n.t('auth.signIn.showPassword'),
-                  hidePasswordLabel: l10n.t('auth.signIn.hidePassword'),
+                  showPasswordLabel: l10n.t('common.showPassword'),
+                  hidePasswordLabel: l10n.t('common.hidePassword'),
                   errorText: _passwordError,
                   prefixIcon: Icons.lock_outlined,
                 ),
@@ -134,7 +136,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Text(
-                      state.error!,
+                      l10n.t(state.error!),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -170,8 +172,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     ),
                   ],
                 ),
-{{/if}}
 
+{{/if}}
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),

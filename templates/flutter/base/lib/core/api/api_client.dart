@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../config/app_config.dart';
 import 'mock_interceptor.dart';
 
@@ -21,24 +22,35 @@ class ApiClient {
     if (AppConfig.useMockApi) {
       dio.interceptors.add(MockInterceptor());
     }
-    dio.interceptors.add(
-      LogInterceptor(requestBody: true, responseBody: true),
-    );
+    // Never log request bodies/credentials in release builds.
+    if (kDebugMode) {
+      dio.interceptors.add(
+        LogInterceptor(
+          requestHeader: false,
+          responseHeader: false,
+          requestBody: false,
+          responseBody: false,
+        ),
+      );
+    }
   }
 
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) {
+  Future<Response<dynamic>> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) {
     return dio.get(path, queryParameters: queryParameters);
   }
 
-  Future<Response> post(String path, {dynamic data}) {
+  Future<Response<dynamic>> post(String path, {dynamic data}) {
     return dio.post(path, data: data);
   }
 
-  Future<Response> put(String path, {dynamic data}) {
+  Future<Response<dynamic>> put(String path, {dynamic data}) {
     return dio.put(path, data: data);
   }
 
-  Future<Response> delete(String path) {
+  Future<Response<dynamic>> delete(String path) {
     return dio.delete(path);
   }
 }

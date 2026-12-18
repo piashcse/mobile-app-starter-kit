@@ -5,9 +5,12 @@ import 'mock_data.dart';
 /// Remove this interceptor and point to real API when ready
 class MockInterceptor extends Interceptor {
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     // Simulate network delay
-    await Future.delayed(const Duration(milliseconds: 800));
+    await Future<void>.delayed(const Duration(milliseconds: 800));
 
     final path = options.path;
     final method = options.method;
@@ -18,7 +21,8 @@ class MockInterceptor extends Interceptor {
     // Route matching
     if (path == '/auth/login' && method == 'POST') {
       final data = options.data as Map<String, dynamic>?;
-      if (data?['email'] == 'test@example.com' && data?['password'] == 'password') {
+      if (data?['email'] == 'test@example.com' &&
+          data?['password'] == 'password') {
         responseData = MockData.loginSuccess;
       } else {
         statusCode = 401;

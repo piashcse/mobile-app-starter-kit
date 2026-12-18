@@ -12,7 +12,7 @@ import { ThemeColors, type AppColors } from './colors';
 
 type ColorScheme = 'light' | 'dark';
 
-const THEME_KEY = 'mask.theme';
+const THEME_KEY = 'mobile-app-starter-kit.theme';
 
 interface ThemeContextValue {
   colors: AppColors;

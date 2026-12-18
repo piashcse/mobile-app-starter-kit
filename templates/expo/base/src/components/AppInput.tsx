@@ -44,12 +44,13 @@ export const AppInput: React.FC<AppInputProps> = ({
   numberOfLines = 1,
   editable = true,
   icon,
-  showPasswordLabel = 'Show',
-  hidePasswordLabel = 'Hide',
+  showPasswordLabel = '',
+  hidePasswordLabel = '',
 }) => {
   const styles = useStyles();
   const [isFocused, setIsFocused] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const toggleLabel = isPasswordVisible ? hidePasswordLabel : showPasswordLabel;
 
   return (
     <View style={[styles.container, style]}>
@@ -62,7 +63,11 @@ export const AppInput: React.FC<AppInputProps> = ({
           !editable && styles.inputDisabled,
         ]}
       >
-        {icon && <View style={styles.iconContainer}>{icon}</View>}
+        {icon && (
+          <View style={styles.iconContainer} importantForAccessibility="no">
+            {icon}
+          </View>
+        )}
         <TextInput
           style={[styles.input, multiline && styles.multiline]}
           value={value}
@@ -77,68 +82,81 @@ export const AppInput: React.FC<AppInputProps> = ({
           multiline={multiline}
           numberOfLines={numberOfLines}
           editable={editable}
+          accessibilityLabel={label}
+          accessibilityHint={error}
         />
         {secureTextEntry && (
           <TouchableOpacity
             onPress={() => setIsPasswordVisible(!isPasswordVisible)}
             style={styles.toggleButton}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: isPasswordVisible }}
+            accessibilityLabel={toggleLabel || undefined}
           >
-            <Text
-              style={styles.toggleText}
-              accessibilityLabel={
-                isPasswordVisible ? hidePasswordLabel : showPasswordLabel
-              }
-            >
-              {isPasswordVisible ? hidePasswordLabel : showPasswordLabel}
+            <Text style={styles.toggleText}>
+              {toggleLabel || (isPasswordVisible ? '🙈' : '👁')}
             </Text>
           </TouchableOpacity>
         )}
       </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {error && (
+        <Text style={styles.errorText} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      )}
     </View>
   );
 };
 
-const useStyles = makeStyles((colors) => StyleSheet.create({
-  container: { marginBottom: spacing.md },
-  label: {
-    ...typography.label,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-  },
-  inputFocused: {
-    borderColor: colors.primary,
-    backgroundColor: colors.surfaceLight + '20',
-  },
-  inputError: { borderColor: colors.error },
-  inputDisabled: { opacity: 0.6 },
-  iconContainer: { marginRight: spacing.sm },
-  input: {
-    flex: 1,
-    ...typography.body,
-    color: colors.textPrimary,
-    paddingVertical: spacing.md - 2,
-  },
-  placeholder: { color: colors.textMuted },
-  multiline: { minHeight: 100, textAlignVertical: 'top' },
-  toggleButton: { paddingLeft: spacing.sm },
-  toggleText: {
-    ...typography.caption,
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  errorText: {
-    ...typography.caption,
-    color: colors.error,
-    marginTop: spacing.xs,
-  },
-}));
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    container: { marginBottom: spacing.md },
+    label: {
+      ...typography.label,
+      color: colors.textSecondary,
+      marginBottom: spacing.xs,
+    },
+    inputContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: borderRadius.md,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      paddingHorizontal: spacing.md,
+    },
+    inputFocused: {
+      borderColor: colors.primary,
+      backgroundColor: colors.surfaceLight + '20',
+    },
+    inputError: { borderColor: colors.error },
+    inputDisabled: { opacity: 0.6 },
+    iconContainer: { marginRight: spacing.sm },
+    input: {
+      flex: 1,
+      ...typography.body,
+      color: colors.textPrimary,
+      paddingVertical: spacing.md - 2,
+      minHeight: 48,
+    },
+    placeholder: { color: colors.textMuted },
+    multiline: { minHeight: 100, textAlignVertical: 'top' },
+    toggleButton: {
+      paddingLeft: spacing.sm,
+      minWidth: 48,
+      minHeight: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    toggleText: {
+      ...typography.caption,
+      color: colors.primary,
+      fontWeight: '600',
+    },
+    errorText: {
+      ...typography.caption,
+      color: colors.error,
+      marginTop: spacing.xs,
+    },
+  })
+);

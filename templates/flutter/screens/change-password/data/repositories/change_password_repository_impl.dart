@@ -11,9 +11,9 @@ class ChangePasswordRepositoryImpl implements ChangePasswordRepository {
     required String currentPassword,
     required String newPassword,
   }) async {
-    await _apiClient.post('/auth/change-password', data: {
-      'currentPassword': currentPassword,
-      'newPassword': newPassword,
-    });
+    await _apiClient.post(
+      '/auth/change-password',
+      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+    );
   }
 }

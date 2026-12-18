@@ -25,6 +25,12 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
+    final style = ElevatedButton.styleFrom(
+      minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+      ),
+    );
 
     if (isText) {
       return TextButton(
@@ -38,6 +44,13 @@ class AppButton extends StatelessWidget {
         width: isFullWidth ? double.infinity : null,
         child: OutlinedButton(
           onPressed: isLoading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            side: BorderSide(color: primary, width: AppSizes.inputBorderWidth),
+            minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+            ),
+          ),
           child: _buildChild(context, primary),
         ),
       );
@@ -50,14 +63,14 @@ class AppButton extends StatelessWidget {
           gradient: const LinearGradient(
             colors: [AppColors.gradientStart, AppColors.gradientEnd],
           ),
-          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
         ),
         child: ElevatedButton(
           onPressed: isLoading ? null : onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            foregroundColor: Colors.white,
+          style: style.copyWith(
+            backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+            shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+            foregroundColor: const WidgetStatePropertyAll(Colors.white),
           ),
           child: _buildChild(context, Colors.white),
         ),
@@ -79,11 +92,7 @@ class AppButton extends StatelessWidget {
     if (icon != null) {
       return Row(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 20),
-          const SizedBox(width: 8),
-          Text(title),
-        ],
+        children: [Icon(icon, size: 20), const SizedBox(width: 8), Text(title)],
       );
     }
     return Text(title);

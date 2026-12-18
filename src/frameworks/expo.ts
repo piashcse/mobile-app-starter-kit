@@ -1,10 +1,11 @@
 import path from 'path';
 import fs from 'fs-extra';
-import type { ProjectConfig } from '../config.js';
-import { AUTH_SCREENS } from '../config.js';
+import type { ProjectConfig, TemplateContext } from '../config.js';
+import { isAuthScreen } from '../config.js';
 import {
   getTemplatesDir,
   copyTemplateDir,
+  screenIdFromCases,
   screenIdToCases,
 } from '../utils/file.js';
 import { logger } from '../utils/logger.js';
@@ -12,7 +13,7 @@ import { writeExpoDesign, writeExpoI18n } from '../design/generate.js';
 
 export async function generateExpoProject(
   config: ProjectConfig,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   const templatesDir = getTemplatesDir();
   const baseDir = path.join(templatesDir, 'expo', 'base');
@@ -47,29 +48,68 @@ export async function generateExpoProject(
 
   // Step 3: Generate dynamic route files in app/ directory
   logger.step(3, 4, 'Generating routes...');
-  await generateExpoRoutes(config);
+  await generateExpoRoutes(config, context);
 
   // Step 4: Generate API slice with selected endpoints
   logger.step(4, 4, 'Setting up RTK Query API...');
   await generateApiLayer(config);
 }
 
-async function generateExpoRoutes(config: ProjectConfig): Promise<void> {
+const SCREEN_TITLE_KEYS: Record<string, string> = {
+  signin: 'auth.signIn.title',
+  signup: 'auth.signUp.title',
+  'forgot-password': 'auth.forgot.title',
+  'change-password': 'auth.changePassword.title',
+  onboarding: 'onboarding.slide1.title',
+  profile: 'profile.title',
+  settings: 'settings.title',
+  faq: 'faq.title',
+  'privacy-policy': 'settings.privacyPolicy',
+  terms: 'settings.termsOfService',
+  notifications: 'notifications.title',
+  about: 'settings.about',
+};
+
+function screenTitleExpression(screenId: string): string {
+  const key = SCREEN_TITLE_KEYS[screenId] ?? 'common.settings';
+  return `t('${key}')`;
+}
+
+function renderStackScreen(
+  id: string,
+  titleExpression: string,
+  headerShownFalse: boolean
+): string {
+  const options = `{{ title: ${titleExpression}${headerShownFalse ? ', headerShown: false' : ''} }}`;
+  const single = `      <Stack.Screen name="${id}" options=${options} />`;
+  if (single.length <= 80) return single;
+  return [
+    '      <Stack.Screen',
+    `        name="${id}"`,
+    `        options=${options}`,
+    '      />',
+  ].join('\n');
+}
+
+async function generateExpoRoutes(
+  config: ProjectConfig,
+  context: TemplateContext
+): Promise<void> {
   const appDir = path.join(config.outputDir, 'app');
   await fs.ensureDir(appDir);
 
-  const authScreens = config.screens.filter((s) =>
-    AUTH_SCREENS.includes(s as (typeof AUTH_SCREENS)[number])
-  );
-  const mainScreens = config.screens.filter((s) => !authScreens.includes(s));
+  const authScreens = config.screens.filter((s) => isAuthScreen(s));
+  const mainScreens = config.screens.filter((s) => !isAuthScreen(s));
   const hasAuth = authScreens.length > 0;
   const hasMain = mainScreens.length > 0;
 
-  const firstAuth = authScreens[0] ? screenIdToCases(authScreens[0]).kebab : '';
-  const firstMain = mainScreens[0] ? screenIdToCases(mainScreens[0]).kebab : '';
-  const firstNonOnboarding =
-    mainScreens.find((s) => s !== 'onboarding') ?? mainScreens[0] ?? '';
-  const postAuth = firstNonOnboarding || firstMain || firstAuth;
+  // Use the shared resolver so route order matches Flutter/KMP regardless of
+  // the order screens were passed to --screens.
+  const firstAuth =
+    screenIdFromCases(context.firstAuthScreen) ?? authScreens[0] ?? '';
+  const firstMain =
+    screenIdFromCases(context.firstMainScreen) ?? mainScreens[0] ?? '';
+  const postAuth = screenIdFromCases(context.postAuthScreen) ?? firstAuth;
 
   // Root layout
   const rootLayout = `import { useEffect } from 'react';
@@ -109,7 +149,9 @@ export default function RootLayout() {
   // Index redirect logic
   const authenticatedRedirect = hasMain
     ? `return <Redirect href="/(main)/${postAuth}" />;`
-    : `return <Redirect href="/(auth)/${firstAuth}" />;`;
+    : firstAuth
+      ? `return <Redirect href="/(auth)/${firstAuth}" />;`
+      : 'return null;';
 
   const unauthenticatedRedirect = hasAuth
     ? `return <Redirect href="/(auth)/${firstAuth}" />;`
@@ -147,9 +189,11 @@ export default function Index() {
     await fs.ensureDir(authDir);
     const authLayout = `import { Stack } from 'expo-router';
 import { useAppTheme } from '../../src/theme';
+import { useTranslation } from '../../src/i18n';
 
 export default function AuthLayout() {
   const { colors } = useAppTheme();
+  const { t } = useTranslation();
 
   return (
     <Stack
@@ -163,13 +207,9 @@ export default function AuthLayout() {
       }}
     >
 ${authScreens
-  .map((id) => {
-    const cases = screenIdToCases(id);
-    const isFirst = id === authScreens[0];
-    return `      <Stack.Screen name="${id}" options={{ title: '${cases.title}'${
-      isFirst ? ', headerShown: false' : ''
-    } }} />`;
-  })
+  .map((id) =>
+    renderStackScreen(id, screenTitleExpression(id), id === firstAuth)
+  )
   .join('\n')}
     </Stack>
   );
@@ -184,9 +224,11 @@ ${authScreens
     await fs.ensureDir(mainDir);
     const mainLayout = `import { Stack } from 'expo-router';
 import { useAppTheme } from '../../src/theme';
+import { useTranslation } from '../../src/i18n';
 
 export default function MainLayout() {
   const { colors } = useAppTheme();
+  const { t } = useTranslation();
 
   return (
     <Stack
@@ -199,12 +241,9 @@ export default function MainLayout() {
       }}
     >
 ${mainScreens
-  .map((id) => {
-    const cases = screenIdToCases(id);
-    return `      <Stack.Screen name="${id}" options={{ title: '${cases.title}'${
-      id === 'onboarding' ? ', headerShown: false' : ''
-    } }} />`;
-  })
+  .map((id) =>
+    renderStackScreen(id, screenTitleExpression(id), id === 'onboarding')
+  )
   .join('\n')}
     </Stack>
   );
@@ -216,8 +255,7 @@ ${mainScreens
   // Generate route files for each screen
   for (const screenId of config.screens) {
     const cases = screenIdToCases(screenId);
-    const isAuth = authScreens.includes(screenId);
-    const groupDir = isAuth ? '(auth)' : '(main)';
+    const groupDir = isAuthScreen(screenId) ? '(auth)' : '(main)';
 
     const routeContent = `import ${cases.pascal}Screen from '../../src/features/${screenId}/${cases.pascal}Screen';
 
@@ -269,7 +307,10 @@ export const baseApi = createApi({
         `    login: builder.mutation<LoginResponse, LoginRequest>({
       queryFn: async (credentials) => {
         await delay(800);
-        if (credentials.email === 'test@example.com' && credentials.password === 'password') {
+        if (
+          credentials.email === 'test@example.com' &&
+          credentials.password === 'password'
+        ) {
           return { data: mockData.auth.login.success };
         }
         return { error: { status: 401, data: mockData.auth.login.error } };
@@ -417,9 +458,7 @@ ${apiModule.endpoints.join(',\n\n')},
   }),
 });
 
-export const {
-  ${apiModule.hooks.join(',\n  ')},
-} = ${apiModule.name};
+export const { ${apiModule.hooks.join(', ')} } = ${apiModule.name};
 `;
 
     await fs.writeFile(

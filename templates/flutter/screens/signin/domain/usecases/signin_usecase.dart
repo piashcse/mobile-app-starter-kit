@@ -5,6 +5,6 @@ class SignInUseCase {
 
   final SignInRepository _repository;
 
-  Future<void> call(String email, String password) =>
+  Future<String> call(String email, String password) =>
       _repository.signIn(email, password);
 }

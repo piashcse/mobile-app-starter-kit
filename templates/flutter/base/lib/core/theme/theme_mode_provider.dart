@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _themeModeKey = 'mask.themeMode';
+const _themeModeKey = 'mobile-app-starter-kit.themeMode';
 
 class ThemeModeController extends Notifier<ThemeMode> {
   @override
@@ -24,20 +24,22 @@ class ThemeModeController extends Notifier<ThemeMode> {
   Future<void> setMode(ThemeMode mode) async {
     state = mode;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _themeModeKey,
-      switch (mode) {
-        ThemeMode.light => 'light',
-        ThemeMode.dark => 'dark',
-        ThemeMode.system => 'system',
-      },
-    );
+    await prefs.setString(_themeModeKey, switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    });
   }
 
+  /// Persist an explicit light/dark choice from a switch value.
+  Future<void> setDark(bool isDark) =>
+      setMode(isDark ? ThemeMode.dark : ThemeMode.light);
+
   void toggle() {
-    setMode(state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
+    setDark(state != ThemeMode.dark);
   }
 }
 
-final themeModeProvider =
-    NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);
+final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
+  ThemeModeController.new,
+);

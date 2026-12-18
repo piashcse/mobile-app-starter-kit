@@ -49,9 +49,8 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => setState(
-                  () => _expandedIndex = isExpanded ? null : index,
-                ),
+                onTap: () =>
+                    setState(() => _expandedIndex = isExpanded ? null : index),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -73,10 +72,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
                       ),
                       if (isExpanded) ...[
                         const SizedBox(height: 12),
-                        Text(
-                          item.answer,
-                          style: theme.textTheme.bodyMedium,
-                        ),
+                        Text(item.answer, style: theme.textTheme.bodyMedium),
                       ],
                     ],
                   ),

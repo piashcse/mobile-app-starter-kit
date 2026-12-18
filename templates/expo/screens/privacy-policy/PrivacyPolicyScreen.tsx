@@ -15,14 +15,16 @@ export default function PrivacyPolicyScreen() {
   );
 }
 
-const useStyles = makeStyles((colors) => StyleSheet.create({
-  scrollContent: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
-  content: {
-    ...typography.body,
-    color: colors.textSecondary,
-    lineHeight: 24,
-  },
-}));
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    scrollContent: {
+      padding: spacing.lg,
+      paddingBottom: spacing.xxl,
+    },
+    content: {
+      ...typography.body,
+      color: colors.textSecondary,
+      lineHeight: 24,
+    },
+  })
+);

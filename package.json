@@ -1,6 +1,6 @@
 {
   "name": "mobile-app-starter-kit",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "CLI tool to generate production-ready mobile app boilerplate for Expo React Native, Flutter, and KMP with selectable screens and best-practice architecture.",
   "main": "dist/index.js",
   "type": "module",
@@ -9,18 +9,21 @@
     "mask": "dist/index.js"
   },
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.22.2"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "npm run clean && tsc",
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.ts\" \"*.{json,md}\"",
-    "format:check": "prettier --check \"src/**/*.ts\"",
-    "prepublishOnly": "npm run build && npm test"
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"vitest.config.ts\" \"eslint.config.js\" \"*.{json,md}\" \".github/**/*.{yml,yaml,md}\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"vitest.config.ts\" \"eslint.config.js\" \"*.{json,md}\" \".github/**/*.{yml,yaml,md}\"",
+    "prepublishOnly": "npm run build && npm test",
+    "lint": "eslint .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "keywords": [
     "mobile",
@@ -55,16 +58,18 @@
     "commander": "^15.1.0",
     "fs-extra": "^11.4.1",
     "handlebars": "^4.7.10",
-    "inquirer": "^14.3.0",
+    "inquirer": "^16.0.1",
     "ora": "^10.0.0"
   },
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
-    "@types/node": "^26.0.0",
-    "prettier": "^3.10.1",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "eslint": "^10.17.0",
+    "typescript-eslint": "^8.76.0"
   },
   "publishConfig": {
     "access": "public"

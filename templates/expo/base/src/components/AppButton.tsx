@@ -52,7 +52,10 @@ export const AppButton: React.FC<AppButtonProps> = ({
         onPress={onPress}
         disabled={isDisabled}
         activeOpacity={0.8}
-        style={[styles.base, sizeStyles[size], isDisabled && styles.disabled, style]}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        accessibilityLabel={title}
+        style={[styles.base, isDisabled && styles.disabled, style]}
       >
         <LinearGradient
           colors={[colors.gradientStart, colors.gradientEnd]}
@@ -61,11 +64,17 @@ export const AppButton: React.FC<AppButtonProps> = ({
           style={[styles.gradient, sizeStyles[size]]}
         >
           {loading ? (
-            <ActivityIndicator color={colors.textPrimary} />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <>
               {icon}
-              <Text style={[styles.primaryText, styles.gradientText, textStyle]}>
+              <Text
+                style={[
+                  styles.primaryText,
+                  { color: colors.onPrimary },
+                  textStyle,
+                ]}
+              >
                 {title}
               </Text>
             </>
@@ -96,6 +105,9 @@ export const AppButton: React.FC<AppButtonProps> = ({
       onPress={onPress}
       disabled={isDisabled}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      accessibilityLabel={title}
       style={[
         styles.base,
         sizeStyles[size],
@@ -118,24 +130,26 @@ export const AppButton: React.FC<AppButtonProps> = ({
   );
 };
 
-const useStyles = makeStyles(() => StyleSheet.create({
-  base: {
-    borderRadius: borderRadius.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    overflow: 'hidden',
-  },
-  gradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: borderRadius.md,
-    gap: spacing.sm,
-  },
-  disabled: { opacity: 0.5 },
-  primaryText: { ...typography.button },
-  gradientText: { color: '#FFFFFF' },
-  text: { ...typography.button },
-}));
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    base: {
+      borderRadius: borderRadius.md,
+      minHeight: 48,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      overflow: 'hidden',
+    },
+    gradient: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: borderRadius.md,
+      gap: spacing.sm,
+    },
+    disabled: { opacity: 0.5 },
+    primaryText: { ...typography.button },
+    text: { ...typography.button, color: colors.textPrimary },
+  })
+);

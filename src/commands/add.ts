@@ -10,7 +10,13 @@ import {
   validateFramework,
   validateScreens,
 } from '../utils/validator.js';
-import { generateProject } from '../generator.js';
+import { getErrorMessage } from '../utils/file.js';
+import crypto from 'crypto';
+import {
+  PROJECT_METADATA_FILE,
+  computeFileHashes,
+  generateProject,
+} from '../generator.js';
 
 interface AddOptions {
   screen?: string;
@@ -25,6 +31,7 @@ interface DetectedProject {
   packageName: string;
   outputDir: string;
   screens: string[];
+  fileHashes: Record<string, string>;
 }
 
 export async function addCommand(options: AddOptions): Promise<void> {
@@ -97,7 +104,12 @@ export async function addCommand(options: AddOptions): Promise<void> {
   logger.info(`Adding:    ${toAdd.join(', ')}`);
   logger.blank();
 
-  if (!options.yes && process.stdin.isTTY) {
+  if (!options.yes) {
+    if (!process.stdin.isTTY) {
+      fail(
+        'Refusing to modify a project in non-interactive mode without --yes.'
+      );
+    }
     const { confirmed } = await inquirer.prompt([
       {
         type: 'confirm',
@@ -113,7 +125,9 @@ export async function addCommand(options: AddOptions): Promise<void> {
   }
 
   const allScreens = dedupe([...project.screens, ...toAdd]);
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mask-add-'));
+  const tempDir = await fs.mkdtemp(
+    path.join(os.tmpdir(), 'mobile-app-starter-kit-add-')
+  );
   const config: ProjectConfig = {
     name: project.name,
     framework: project.framework,
@@ -126,6 +140,14 @@ export async function addCommand(options: AddOptions): Promise<void> {
   try {
     await generateProject(config);
     await copyUpdatedFiles(project, toAdd, tempDir);
+    await writeProjectMetadata(project.outputDir, {
+      generator: 'mobile-app-starter-kit',
+      name: project.name,
+      framework: project.framework,
+      packageName: project.packageName,
+      screens: allScreens,
+      files: await computeFileHashes(project.outputDir),
+    });
     logger.stopSpinner(true, `Added: ${toAdd.join(', ')}`);
     logger.blank();
     logger.success('Screen(s) added successfully.');
@@ -134,7 +156,7 @@ export async function addCommand(options: AddOptions): Promise<void> {
     );
   } catch (error) {
     logger.stopSpinner(false, 'Failed to add screens');
-    logger.error((error as Error).message);
+    logger.error(getErrorMessage(error));
     process.exitCode = 1;
   } finally {
     await fs.remove(tempDir).catch(() => undefined);
@@ -145,6 +167,17 @@ async function detectProject(
   dir: string,
   frameworkFlag?: string
 ): Promise<DetectedProject | null> {
+  const metadataPath = path.join(dir, PROJECT_METADATA_FILE);
+  const metadata = (await fs.pathExists(metadataPath))
+    ? ((await fs.readJson(metadataPath).catch(() => null)) as {
+        framework?: string;
+        name?: string;
+        packageName?: string;
+        screens?: string[];
+        files?: Record<string, string>;
+      } | null)
+    : null;
+
   let framework: Framework | null = null;
 
   if (frameworkFlag) {
@@ -154,6 +187,8 @@ async function detectProject(
       );
     }
     framework = frameworkFlag;
+  } else if (metadata?.framework && validateFramework(metadata.framework)) {
+    framework = metadata.framework;
   } else if (await fs.pathExists(path.join(dir, 'app.json'))) {
     framework = 'expo';
   } else if (await fs.pathExists(path.join(dir, 'pubspec.yaml'))) {
@@ -164,9 +199,40 @@ async function detectProject(
 
   if (!framework) return null;
 
-  const screens = await detectScreens(dir, framework);
+  const detected = await detectScreens(dir, framework);
+  const screens = dedupe([...(metadata?.screens ?? []), ...detected]);
   if (screens.length === 0) return null;
 
+  const project = await detectFrameworkMetadata(dir, framework, screens);
+  return {
+    ...project,
+    name: metadata?.name ?? project.name,
+    packageName: metadata?.packageName ?? project.packageName,
+    fileHashes: metadata?.files ?? {},
+  };
+}
+
+async function writeProjectMetadata(
+  projectDir: string,
+  metadata: {
+    generator: string;
+    name: string;
+    framework: Framework;
+    packageName: string;
+    screens: string[];
+    files: Record<string, string>;
+  }
+): Promise<void> {
+  await fs.writeJson(path.join(projectDir, PROJECT_METADATA_FILE), metadata, {
+    spaces: 2,
+  });
+}
+
+async function detectFrameworkMetadata(
+  dir: string,
+  framework: Framework,
+  screens: string[]
+): Promise<DetectedProject> {
   switch (framework) {
     case 'expo':
       return detectExpo(dir, screens);
@@ -196,6 +262,7 @@ async function detectExpo(
       'com.example.app',
     outputDir: dir,
     screens,
+    fileHashes: {},
   };
 }
 
@@ -223,6 +290,7 @@ async function detectFlutter(
     packageName,
     outputDir: dir,
     screens,
+    fileHashes: {},
   };
 }
 
@@ -251,6 +319,7 @@ async function detectKmp(
     packageName,
     outputDir: dir,
     screens,
+    fileHashes: {},
   };
 }
 
@@ -307,12 +376,14 @@ async function copyUpdatedFiles(
       path.join(project.outputDir, 'src', 'theme')
     );
     for (const id of added) {
-      await copyIfExists(
+      await copyIfExistsSafe(
+        project,
         path.join(tempDir, 'src', 'features', id),
         path.join(project.outputDir, 'src', 'features', id)
       );
     }
-    await copyIfExists(
+    await copyIfExistsSafe(
+      project,
       path.join(tempDir, 'app'),
       path.join(project.outputDir, 'app')
     );
@@ -340,7 +411,8 @@ async function copyUpdatedFiles(
     }
     for (const id of added) {
       const snake = id.replace(/-/g, '_');
-      await copyIfExists(
+      await copyIfExistsSafe(
+        project,
         path.join(tempDir, 'lib', 'features', snake),
         path.join(project.outputDir, 'lib', 'features', snake)
       );
@@ -349,7 +421,8 @@ async function copyUpdatedFiles(
       ['lib', 'core', 'router', 'app_router.dart'],
       ['lib', 'core', 'di', 'providers.dart'],
     ]) {
-      await copyIfExists(
+      await copyIfExistsSafe(
+        project,
         path.join(tempDir, ...relative),
         path.join(project.outputDir, ...relative)
       );
@@ -409,7 +482,8 @@ async function copyUpdatedFiles(
   }
   for (const id of added) {
     const compact = id.replace(/-/g, '');
-    await copyIfExists(
+    await copyIfExistsSafe(
+      project,
       path.join(
         tempDir,
         'composeApp',
@@ -441,16 +515,50 @@ async function copyUpdatedFiles(
     ],
     ['composeApp', 'src', 'commonMain', 'kotlin', 'di', 'ViewModelProvider.kt'],
   ]) {
-    await copyIfExists(
+    await copyIfExistsSafe(
+      project,
       path.join(tempDir, ...relative),
       path.join(project.outputDir, ...relative)
     );
   }
 }
 
-async function copyIfExists(src: string, dest: string): Promise<void> {
-  if (await fs.pathExists(src)) {
+async function copyIfExistsSafe(
+  project: DetectedProject,
+  src: string,
+  dest: string
+): Promise<void> {
+  if (!(await fs.pathExists(src))) return;
+  const stat = await fs.stat(src);
+  if (stat.isFile()) {
+    if (await fs.pathExists(dest)) {
+      const relative = path
+        .relative(project.outputDir, dest)
+        .split(path.sep)
+        .join('/');
+      const expected = project.fileHashes[relative];
+      const content = await fs.readFile(dest);
+      const actual = crypto.createHash('sha256').update(content).digest('hex');
+      if (expected !== actual) {
+        logger.warn(
+          `Skipping modified file to preserve your changes: ${relative}. Merge the generated update manually if needed.`
+        );
+        return;
+      }
+    }
     await fs.copy(src, dest, { overwrite: true });
+    return;
+  }
+  // Directory copy: recurse so each file gets the safe overwrite check.
+  const entries = await fs.readdir(src, { withFileTypes: true });
+  for (const entry of entries) {
+    const nextSrc = path.join(src, entry.name);
+    const nextDest = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      await copyIfExistsSafe(project, nextSrc, nextDest);
+    } else {
+      await copyIfExistsSafe(project, nextSrc, nextDest);
+    }
   }
 }
 

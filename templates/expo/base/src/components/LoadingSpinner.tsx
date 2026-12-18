@@ -25,19 +25,21 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   );
 };
 
-const useStyles = makeStyles((colors) => StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  fullScreen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  message: {
-    ...typography.bodySmall,
-    color: colors.textSecondary,
-    marginTop: 12,
-  },
-}));
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 20,
+    },
+    fullScreen: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    message: {
+      ...typography.bodySmall,
+      color: colors.textSecondary,
+      marginTop: 12,
+    },
+  })
+);

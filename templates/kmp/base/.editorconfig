@@ -1,7 +1,19 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
 [*.{kt,kts}]
 ktlint_code_style = intellij_idea
-ij_kotlin_allow_wildcard_imports = true
 max_line_length = off
+# Compose screen functions use PascalCase by convention in this template.
 ktlint_standard_function-naming = disabled
+# Kept disabled to match the compact generated UI code; run ktlintFormat
+# after removing these overrides if you prefer stricter import rules.
 ktlint_standard_no-wildcard-imports = disabled
 ktlint_standard_import-ordering = disabled

@@ -19,15 +19,15 @@ export const logger = {
         '\n'
     ),
   step: (step: number, total: number, msg: string) => {
-    const label = chalk.gray(`[${step}/${total}]`) + ' ' + chalk.white(msg);
     if (activeSpinner) {
       activeSpinner.text = `${chalk.gray(`[${step}/${total}]`)} ${msg}`;
     } else {
       console.log(chalk.gray(`[${step}/${total}]`), chalk.white(msg));
     }
-    return label;
   },
   blank: () => console.log(),
+  /** Write a plain line to stdout (used for command output such as JSON). */
+  log: (msg = '') => console.log(msg),
 
   startSpinner: (text: string) => {
     activeSpinner = ora(text).start();
@@ -49,9 +49,15 @@ export const logger = {
   },
 };
 
-/** Log an error and terminate with a non-zero exit code. */
+/** Log an error and terminate the current command with a non-zero exit code. */
 export function fail(message: string): never {
   logger.stopSpinnerQuietly();
-  logger.error(message);
-  process.exit(1);
+  throw new CliError(message);
+}
+
+export class CliError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CliError';
+  }
 }
