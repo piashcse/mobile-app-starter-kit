@@ -154,9 +154,10 @@ ${Object.entries(catalogs)
         .map(([key, value]) => {
           const literal = JSON.stringify(value);
           const line = `      '${key}': ${literal},`;
-          return line.length <= 80
+          const splitValue = `          ${literal},`;
+          return line.length <= 80 || splitValue.length > 80
             ? line
-            : `      '${key}':\n          ${literal},`;
+            : `      '${key}':\n${splitValue}`;
         })
         .join('\n')}\n    },`
   )

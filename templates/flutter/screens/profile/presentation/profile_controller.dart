@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../domain/entities/user_profile.dart';
 import '../domain/usecases/get_profile_usecase.dart';
 import '../providers.dart';

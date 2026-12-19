@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 {{#if hasAccountLinks}}
 import 'package:go_router/go_router.dart';
+
 {{/if}}
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/theme_mode_provider.dart';
@@ -92,10 +93,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     padding: const EdgeInsets.only(bottom: 8, left: 4),
     child: Text(
       title,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        letterSpacing: 1,
-        fontWeight: FontWeight.w600,
-      ),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(letterSpacing: 1, fontWeight: FontWeight.w600),
     ),
   );
 

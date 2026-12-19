@@ -42,32 +42,27 @@ class MockData {
     {
       'id': 1,
       'question': 'How do I reset my password?',
-      'answer':
-          'Navigate to Sign In and tap "Forgot Password". Enter your email and we\'ll send a reset link.',
+      'answer': 'Navigate to Sign In and tap "Forgot Password". Enter your email and we\'ll send a reset link.',
     },
     {
       'id': 2,
       'question': 'How do I update my profile?',
-      'answer':
-          'Go to Profile and tap Edit. You can update your name, email, phone, and avatar.',
+      'answer': 'Go to Profile and tap Edit. You can update your name, email, phone, and avatar.',
     },
     {
       'id': 3,
       'question': 'How do I contact support?',
-      'answer':
-          'Email us at support@example.com or use the in-app chat from Settings.',
+      'answer': 'Email us at support@example.com or use the in-app chat from Settings.',
     },
     {
       'id': 4,
       'question': 'Is my data secure?',
-      'answer':
-          'Yes! We use AES-256 encryption for data at rest and TLS 1.3 for data in transit.',
+      'answer': 'Yes! We use AES-256 encryption for data at rest and TLS 1.3 for data in transit.',
     },
     {
       'id': 5,
       'question': 'Can I delete my account?',
-      'answer':
-          'Yes, go to Settings > Account > Delete Account. This action is irreversible.',
+      'answer': 'Yes, go to Settings > Account > Delete Account. This action is irreversible.',
     },
   ];
 

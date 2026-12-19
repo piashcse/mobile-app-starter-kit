@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import 'mock_data.dart';
 
 /// Intercepts all API requests and returns mock data
