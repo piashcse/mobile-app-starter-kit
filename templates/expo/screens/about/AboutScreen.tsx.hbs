@@ -14,7 +14,7 @@ export default function AboutScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <Text style={styles.emoji}>📱</Text>
-          <Text style={styles.appName}>{{appTitle}}</Text>
+          <Text style={styles.appName}>{{ appTitle }}</Text>
           <Text style={styles.version}>
             {t('common.version', {
               version: `${about.version} (${about.buildNumber})`,
@@ -27,7 +27,11 @@ export default function AboutScreen() {
         </AppCard>
 
         <AppCard style={styles.card}>
-          <InfoRow icon="🌐" label={t('common.website')} value={about.website} />
+          <InfoRow
+            icon="🌐"
+            label={t('common.website')}
+            value={about.website}
+          />
           <InfoRow
             icon="📧"
             label={t('common.support')}
@@ -57,7 +61,17 @@ export default function AboutScreen() {
   );
 }
 
-function InfoRow({ icon, label, value, isLast = false }: { icon: string; label: string; value: string; isLast?: boolean }) {
+function InfoRow({
+  icon,
+  label,
+  value,
+  isLast = false,
+}: {
+  icon: string;
+  label: string;
+  value: string;
+  isLast?: boolean;
+}) {
   const infoStyles = useInfoStyles();
   return (
     <View style={[infoStyles.row, !isLast && infoStyles.border]}>
@@ -70,22 +84,44 @@ function InfoRow({ icon, label, value, isLast = false }: { icon: string; label: 
   );
 }
 
-const useStyles = makeStyles((colors) => StyleSheet.create({
-  scrollContent: { padding: spacing.lg, paddingBottom: spacing.xxl },
-  header: { alignItems: 'center', marginBottom: spacing.xl },
-  emoji: { fontSize: 60, marginBottom: spacing.md },
-  appName: { ...typography.h1, color: colors.textPrimary },
-  version: { ...typography.bodySmall, color: colors.textMuted, marginTop: spacing.xs },
-  card: { marginBottom: spacing.md },
-  description: { ...typography.body, color: colors.textSecondary, lineHeight: 24 },
-  actions: { gap: spacing.sm, marginTop: spacing.md },
-  copyright: { ...typography.caption, color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
-}));
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    scrollContent: { padding: spacing.lg, paddingBottom: spacing.xxl },
+    header: { alignItems: 'center', marginBottom: spacing.xl },
+    emoji: { fontSize: 60, marginBottom: spacing.md },
+    appName: { ...typography.h1, color: colors.textPrimary },
+    version: {
+      ...typography.bodySmall,
+      color: colors.textMuted,
+      marginTop: spacing.xs,
+    },
+    card: { marginBottom: spacing.md },
+    description: {
+      ...typography.body,
+      color: colors.textSecondary,
+      lineHeight: 24,
+    },
+    actions: { gap: spacing.sm, marginTop: spacing.md },
+    copyright: {
+      ...typography.caption,
+      color: colors.textMuted,
+      textAlign: 'center',
+      marginTop: spacing.xl,
+    },
+  })
+);
 
-const useInfoStyles = makeStyles((colors) => StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.md, gap: spacing.md },
-  border: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  icon: { fontSize: 24 },
-  label: { ...typography.caption, color: colors.textMuted },
-  value: { ...typography.body, color: colors.textPrimary },
-}));
+const useInfoStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: spacing.md,
+      gap: spacing.md,
+    },
+    border: { borderBottomWidth: 1, borderBottomColor: colors.border },
+    icon: { fontSize: 24 },
+    label: { ...typography.caption, color: colors.textMuted },
+    value: { ...typography.body, color: colors.textPrimary },
+  })
+);

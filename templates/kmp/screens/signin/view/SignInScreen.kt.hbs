@@ -96,11 +96,14 @@ fun SignInScreen(
             isLoading = state.loginState is UiState.Loading,
         )
 
+{{#if hasForgotPassword}}
         AppGhostButton(
             text = stringResource(Res.string.auth_sign_in_forgot_password),
             onClick = onNavigateToForgotPassword,
         )
+{{/if}}
 
+{{#if hasSignUp}}
         Spacer(modifier = Modifier.height(24.dp))
 
         Row(
@@ -115,6 +118,7 @@ fun SignInScreen(
                 onClick = onNavigateToSignUp,
             )
         }
+{{/if}}
 
         Spacer(modifier = Modifier.height(16.dp))
 

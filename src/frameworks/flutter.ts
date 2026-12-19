@@ -1,7 +1,7 @@
 import path from 'path';
 import fs from 'fs-extra';
 import { spawnSync } from 'child_process';
-import type { ProjectConfig } from '../config.js';
+import type { ProjectConfig, TemplateContext } from '../config.js';
 import {
   getTemplatesDir,
   copyTemplateDir,
@@ -12,7 +12,7 @@ import { writeFlutterDesign } from '../design/generate.js';
 
 export async function generateFlutterProject(
   config: ProjectConfig,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   const templatesDir = getTemplatesDir();
   const baseDir = path.join(templatesDir, 'flutter', 'base');
@@ -112,10 +112,12 @@ export async function modernizeDesignSystem(outputDir: string): Promise<void> {
       ''
     );
     pubspec = pubspec.replace(/\n  intl: [^\n]+/, '');
+    // material_ui 1.14 requires Dart 3.13+ (Flutter 3.47+).
+    pubspec = pubspec.replace(/sdk: \^3\.12\.0/, 'sdk: ^3.13.0');
     if (!pubspec.includes('material_ui:')) {
       pubspec = pubspec.replace(
         /\n  flutter:\n    sdk: flutter/,
-        '\n  flutter:\n    sdk: flutter\n  material_ui: ^1.11.1'
+        '\n  flutter:\n    sdk: flutter\n  material_ui: ^1.14.0'
       );
     }
     await fs.writeFile(pubspecPath, pubspec, 'utf-8');
@@ -333,7 +335,7 @@ async function removeEmptyDirs(dir: string, root = dir): Promise<void> {
 
 async function generateFlutterRoutes(
   config: ProjectConfig,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   const routerDir = path.join(config.outputDir, 'lib', 'core', 'router');
   await fs.ensureDir(routerDir);
@@ -356,16 +358,39 @@ async function generateFlutterRoutes(
   }
 
   const initial = String(context.initialPath ?? '/signin');
+  const postAuth = String(context.postAuthPath ?? initial);
 
-  const routerContent = `import 'package:go_router/go_router.dart';
+  const routerContent = `import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../auth/auth_provider.dart';
 ${imports.join('\n')}
 
-final appRouter = GoRouter(
-  initialLocation: '${initial}',
-  routes: [
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final auth = ref.watch(authProvider);
+
+  return GoRouter(
+    initialLocation: auth.isLoading
+        ? '${initial}'
+        : (auth.isAuthenticated ? '${postAuth}' : '${initial}'),
+    redirect: (context, state) {
+      if (auth.isLoading) return null;
+      final location = state.matchedLocation;
+      final isAuthRoute =
+          location == '/signin' ||
+          location == '/signup' ||
+          location == '/forgot-password';
+      if (!auth.isAuthenticated && !isAuthRoute && location != '${initial}') {
+        return '${initial}';
+      }
+      if (auth.isAuthenticated && isAuthRoute) return '${postAuth}';
+      return null;
+    },
+    routes: [
 ${routes.join('\n')}
-  ],
-);
+    ],
+  );
+});
 `;
 
   await fs.writeFile(

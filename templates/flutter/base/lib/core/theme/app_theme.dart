@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 import 'design_tokens.dart';
 
@@ -37,9 +38,7 @@ class AppTheme {
       elevatedButtonTheme: _buildElevatedButtonTheme(isDark: false),
       outlinedButtonTheme: _buildOutlinedButtonTheme(isDark: false),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
-        ),
+        style: TextButton.styleFrom(foregroundColor: AppColors.primary),
       ),
     );
   }
@@ -76,62 +75,63 @@ class AppTheme {
       elevatedButtonTheme: _buildElevatedButtonTheme(isDark: true),
       outlinedButtonTheme: _buildOutlinedButtonTheme(isDark: true),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
-        ),
+        style: TextButton.styleFrom(foregroundColor: AppColors.primary),
       ),
     );
   }
 
   static TextTheme _buildTextTheme({required bool isDark}) {
-    final textColor =
-        isDark ? AppColors.textPrimary : AppColors.textPrimaryLight;
-    final secondaryTextColor =
-        isDark ? AppColors.textSecondary : AppColors.textSecondaryLight;
-    
+    final textColor = isDark
+        ? AppColors.textPrimary
+        : AppColors.textPrimaryLight;
+    final secondaryTextColor = isDark
+        ? AppColors.textSecondary
+        : AppColors.textSecondaryLight;
+
     return TextTheme(
-        headlineLarge: TextStyle(
-          fontSize: AppType.displaySize,
-          fontWeight: FontWeight.w700,
-          color: textColor,
-          letterSpacing: -0.5,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: AppType.titleSize,
-          fontWeight: FontWeight.w700,
-          color: textColor,
-        ),
-        headlineSmall: TextStyle(
-          fontSize: AppType.headingSize,
-          fontWeight: FontWeight.w600,
-          color: textColor,
-        ),
-        titleMedium: TextStyle(
-          fontSize: AppType.bodySize,
-          fontWeight: FontWeight.w600,
-          color: textColor,
-        ),
-        bodyLarge: TextStyle(
-          fontSize: AppType.bodySize,
-          fontWeight: FontWeight.w400,
-          color: textColor,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: AppType.bodySmallSize,
-          fontWeight: FontWeight.w400,
-          color: secondaryTextColor,
-        ),
-        labelLarge: TextStyle(
-          fontSize: AppType.bodySize,
-          fontWeight: FontWeight.w600,
-          color: textColor,
-          letterSpacing: 0.3,
-        ),
-        bodySmall: TextStyle(
-          fontSize: AppType.captionSize,
-          fontWeight: FontWeight.w400,
-          color: isDark ? AppColors.textMuted : AppColors.textMutedLight,
-        ),
+      headlineLarge: TextStyle(
+        fontSize: AppType.displaySize,
+        fontWeight: AppType.displayWeight,
+        color: textColor,
+        letterSpacing: AppType.displayLetterSpacing,
+      ),
+      headlineMedium: TextStyle(
+        fontSize: AppType.titleSize,
+        fontWeight: AppType.titleWeight,
+        color: textColor,
+        letterSpacing: AppType.titleLetterSpacing,
+      ),
+      headlineSmall: TextStyle(
+        fontSize: AppType.headingSize,
+        fontWeight: AppType.headingWeight,
+        color: textColor,
+      ),
+      titleMedium: TextStyle(
+        fontSize: AppType.subtitleSize,
+        fontWeight: AppType.subtitleWeight,
+        color: textColor,
+      ),
+      bodyLarge: TextStyle(
+        fontSize: AppType.bodySize,
+        fontWeight: AppType.bodyWeight,
+        color: textColor,
+      ),
+      bodyMedium: TextStyle(
+        fontSize: AppType.bodySmallSize,
+        fontWeight: AppType.bodySmallWeight,
+        color: secondaryTextColor,
+      ),
+      labelLarge: TextStyle(
+        fontSize: AppType.buttonSize,
+        fontWeight: AppType.buttonWeight,
+        color: textColor,
+        letterSpacing: AppType.buttonLetterSpacing,
+      ),
+      bodySmall: TextStyle(
+        fontSize: AppType.captionSize,
+        fontWeight: AppType.captionWeight,
+        color: isDark ? AppColors.textMuted : AppColors.textMutedLight,
+      ),
     );
   }
 
@@ -140,52 +140,73 @@ class AppTheme {
       filled: true,
       fillColor: isDark ? AppColors.surface : AppColors.backgroundLight,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: BorderSide(color: isDark ? AppColors.border : AppColors.borderLight),
+        borderRadius: BorderRadius.circular(AppSizes.inputRadius),
+        borderSide: BorderSide(
+          color: isDark ? AppColors.border : AppColors.borderLight,
+        ),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: BorderSide(color: isDark ? AppColors.border : AppColors.borderLight),
+        borderRadius: BorderRadius.circular(AppSizes.inputRadius),
+        borderSide: BorderSide(
+          color: isDark ? AppColors.border : AppColors.borderLight,
+        ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(AppSizes.inputRadius),
+        borderSide: const BorderSide(
+          color: AppColors.primary,
+          width: AppSizes.inputBorderWidth,
+        ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppSizes.inputRadius),
         borderSide: const BorderSide(color: AppColors.error),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      hintStyle: TextStyle(color: isDark ? AppColors.textMuted : AppColors.textSecondaryLight),
-      labelStyle: TextStyle(color: isDark ? AppColors.textSecondary : AppColors.textSecondaryLight),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 14,
+      ),
+      hintStyle: TextStyle(
+        color: isDark ? AppColors.textMuted : AppColors.textSecondaryLight,
+      ),
+      labelStyle: TextStyle(
+        color: isDark ? AppColors.textSecondary : AppColors.textSecondaryLight,
+      ),
     );
   }
 
-  static ElevatedButtonThemeData _buildElevatedButtonTheme({required bool isDark}) {
+  static ElevatedButtonThemeData _buildElevatedButtonTheme({
+    required bool isDark,
+  }) {
     return ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         minimumSize: const Size(double.infinity, AppSizes.buttonHeight),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
         ),
         textStyle: const TextStyle(
-          fontSize: AppType.bodySize,
-          fontWeight: FontWeight.w600,
+          fontSize: AppType.buttonSize,
+          fontWeight: AppType.buttonWeight,
         ),
       ),
     );
   }
 
-  static OutlinedButtonThemeData _buildOutlinedButtonTheme({required bool isDark}) {
+  static OutlinedButtonThemeData _buildOutlinedButtonTheme({
+    required bool isDark,
+  }) {
     return OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
-        side: const BorderSide(color: AppColors.primary, width: 1.5),
+        side: const BorderSide(
+          color: AppColors.primary,
+          width: AppSizes.inputBorderWidth,
+        ),
         minimumSize: const Size(double.infinity, AppSizes.buttonHeight),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
         ),
       ),
     );

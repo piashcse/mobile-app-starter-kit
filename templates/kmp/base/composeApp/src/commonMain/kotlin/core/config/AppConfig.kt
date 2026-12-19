@@ -7,5 +7,8 @@ package core.config
 object AppConfig {
     var apiBaseUrl: String = "https://api.example.com"
     var useMockApi: Boolean = true
-    var enableLogs: Boolean = true
+    var enableLogs: Boolean = false
+    val appVersion: String = "1.0.0"
+    val website: String = "https://example.com"
+    val supportEmail: String = "support@example.com"
 }

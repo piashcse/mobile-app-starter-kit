@@ -7,7 +7,7 @@
 <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="License: MIT"></a>
 <a href="https://www.npmjs.com/package/mobile-app-starter-kit"><img src="https://img.shields.io/npm/v/mobile-app-starter-kit.svg?style=for-the-badge&logo=npm" alt="npm version"></a>
 <a href="https://github.com/piashcse/mobile-app-starter-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/piashcse/mobile-app-starter-kit/ci.yml?style=for-the-badge" alt="CI"></a>
-<a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933.svg?style=for-the-badge&logo=nodedotjs" alt="Node.js Version"></a>
+<a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-%3E%3D22.22.2-339933.svg?style=for-the-badge&logo=nodedotjs" alt="Node.js Version"></a>
 
   <br />
   <br />
@@ -49,7 +49,7 @@ npx mobile-app-starter-kit init \
   --yes
 ```
 
-> **Requirements:** Node.js **22.13+**. Flutter, JDK 17+, and Xcode are only required for the framework you generate. KMP projects use AGP 9.5, so open them with Android Studio **Rabbit 2 (2026.1)** or newer and install Android SDK **37**.
+> **Requirements:** Node.js **22.22.2+**. Flutter, JDK 17+, and Xcode are only required for the framework you generate. KMP projects use AGP 9.5, so open them with Android Studio **Rabbit 3 (2026.2.3)** or newer and install Android SDK **37.1**.
 
 > **Flutter design libraries:** on Flutter 3.47+ the generator emits the standalone
 > `material_ui` package and decoupled localizations. Older SDKs keep
@@ -69,7 +69,7 @@ npx mobile-app-starter-kit doctor
 | -------------- | -------------------------------- | -------------------- | ------------ | ------------------------------ |
 | ⚛️ **Expo**    | Expo SDK 58 · RN 0.88 · React 19 | RTK Query + Zustand  | Expo Router  | Light/dark + toggle            |
 | 💙 **Flutter** | Flutter 3.50 · Dart 3.14         | Riverpod 3           | GoRouter     | Material 3 light/dark + toggle |
-| 🚀 **KMP**     | Kotlin 2.4 · Compose MP 1.12     | StateFlow ViewModels | Navigation 3 | Material 3 light/dark          |
+| 🚀 **KMP**     | Kotlin 2.5 · Compose MP 1.13     | StateFlow ViewModels | Navigation 3 | Material 3 light/dark + toggle |
 
 ---
 
@@ -84,7 +84,7 @@ Every generated project is driven by one shared contract, so the three platforms
   - `core/theme/*` (KMP)
 - **Strings** — `src/design/strings.ts` generates:
   - `src/i18n/*` (Expo, `expo-localization`)
-  - `lib/core/l10n/*` (Flutter, `flutter_localizations`)
+  - `lib/core/l10n/*` (Flutter — `material_ui` decoupled localizations on 3.47+, `flutter_localizations` on older SDKs)
   - `composeResources/values*/strings.xml` (KMP, generated `Res` + `stringResource`)
 
 Included out of the box:
@@ -92,7 +92,7 @@ Included out of the box:
 - English + Spanish catalogs, runtime language switching, and fully localized screens.
 - Per-platform locale persistence (SecureStore/localStorage, SharedPreferences,
   SharedPreferences/NSUserDefaults).
-- System-aware light/dark themes with an in-app toggle (persisted on Expo/Flutter).
+- System-aware light/dark themes with an in-app toggle (persisted on all three platforms).
 - Identical palette, type scale, spacing, radii, and component sizing on all three.
 
 All templates ship fully localized UI copy (auth, settings, profile, FAQ,
@@ -142,7 +142,7 @@ npx mobile-app-starter-kit list frameworks --json
 | `--skip`         |       | Comma-separated default screens to omit                 |
 | `--package-name` | `-p`  | Bundle identifier (defaults to `com.example.<name>`)    |
 | `--output`       | `-o`  | Output directory (defaults to `./<kebab-name>`)         |
-| `--yes`          | `-y`  | Non-interactive mode with defaults                      |
+| `--yes`          | `-y`  | Non-interactive mode with defaults (`MyApp` + `expo`)   |
 | `--force`        |       | Replace a non-empty output directory                    |
 | `--no-install`   |       | Skip `npm install` / `flutter pub get`                  |
 | `--no-git`       |       | Skip `git init`                                         |
@@ -260,11 +260,11 @@ All frameworks ship with the same demo credentials:
 
 The mock layer simulates ~800 ms of latency so loading states are visible.
 
-| Framework | Location                               | Replace with                      |
-| --------- | -------------------------------------- | --------------------------------- |
-| Expo      | `src/api/apiSlice.ts` + `mockData.ts`  | `fetchBaseQuery` against your API |
-| Flutter   | `lib/core/api/mock_interceptor.dart`   | Remove interceptor, set `baseUrl` |
-| KMP       | `composeApp/.../core/api/ApiClient.kt` | Ktor `HttpClient` calls           |
+| Framework | Location                                                       | Replace with                      |
+| --------- | -------------------------------------------------------------- | --------------------------------- |
+| Expo      | `src/api/baseApi.ts` + feature `api.ts` slices + `mockData.ts` | `fetchBaseQuery` against your API |
+| Flutter   | `lib/core/api/mock_interceptor.dart`                           | Remove interceptor, set `baseUrl` |
+| KMP       | `composeApp/.../core/api/ApiClient.kt`                         | Ktor `HttpClient` calls           |
 
 ---
 
@@ -272,11 +272,11 @@ The mock layer simulates ~800 ms of latency so loading states are visible.
 
 Every pull request:
 
-1. Builds the TypeScript CLI and runs unit + generation tests.
-2. Generates a project for each framework.
+1. Formats, lints, type-checks, builds, and tests the TypeScript CLI.
+2. Generates a project for each framework (including all screen templates).
 3. Runs `tsc --noEmit`, ESLint, Jest, and `expo prebuild` for Expo.
-4. Runs `flutter pub get` and `flutter analyze` for Flutter.
-5. Runs `./gradlew :androidApp:assembleDebug` for KMP.
+4. Runs `dart format`, `flutter analyze`, and `flutter test` for Flutter.
+5. Runs `ktlintCheck`, Android debug assembly, host tests, and iOS Kotlin compilation for KMP.
 
 ---
 

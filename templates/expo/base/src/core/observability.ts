@@ -24,5 +24,6 @@ export const logger = {
     if (__DEV__) console.debug(message, ...args);
   },
   warn: (message: string, ...args: unknown[]) => console.warn(message, ...args),
-  error: (message: string, ...args: unknown[]) => console.error(message, ...args),
+  error: (message: string, ...args: unknown[]) =>
+    console.error(message, ...args),
 };

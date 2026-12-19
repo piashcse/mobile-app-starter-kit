@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+
 import '../../../core/l10n/app_localizations.dart';
+
 {{#if hasProfileLinks}}
 import 'package:go_router/go_router.dart';
+
 {{/if}}
 {{#if hasSignIn}}
 import '../../../core/auth/auth_provider.dart';
@@ -24,6 +27,34 @@ class ProfileScreen extends ConsumerWidget {
     }
 
     final profile = state.profile;
+    if (state.error != null && profile == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.t('profile.title'))),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.t(state.error!),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                AppButton(
+                  title: l10n.t('common.ok'),
+                  onPressed: () =>
+                      ref.read(profileControllerProvider.notifier).reload(),
+                  isOutlined: true,
+                  isFullWidth: false,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.t('profile.title'))),
@@ -38,9 +69,15 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text(profile?.name ?? l10n.t('common.user'), style: Theme.of(context).textTheme.headlineMedium),
+            Text(
+              profile?.name ?? l10n.t('common.user'),
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
             const SizedBox(height: 4),
-            Text(profile?.email ?? '', style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              profile?.email ?? '',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
             if (profile?.bio != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -53,11 +90,32 @@ class ProfileScreen extends ConsumerWidget {
             AppCard(
               child: Column(
                 children: [
-                  _infoRow(context, '📧', l10n.t('common.email'), profile?.email ?? ''),
-                  Divider(color: Theme.of(context).colorScheme.outlineVariant, height: 1),
-                  _infoRow(context, '📱', l10n.t('common.phone'), profile?.phone ?? l10n.t('common.notSet')),
-                  Divider(color: Theme.of(context).colorScheme.outlineVariant, height: 1),
-                  _infoRow(context, '📍', l10n.t('common.location'), profile?.location ?? l10n.t('common.notSet')),
+                  _infoRow(
+                    context,
+                    '📧',
+                    l10n.t('common.email'),
+                    profile?.email ?? '',
+                  ),
+                  Divider(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                    height: 1,
+                  ),
+                  _infoRow(
+                    context,
+                    '📱',
+                    l10n.t('common.phone'),
+                    profile?.phone ?? l10n.t('common.notSet'),
+                  ),
+                  Divider(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                    height: 1,
+                  ),
+                  _infoRow(
+                    context,
+                    '📍',
+                    l10n.t('common.location'),
+                    profile?.location ?? l10n.t('common.notSet'),
+                  ),
                 ],
               ),
             ),
@@ -87,7 +145,12 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _infoRow(BuildContext context, String icon, String label, String value) {
+  Widget _infoRow(
+    BuildContext context,
+    String icon,
+    String label,
+    String value,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(

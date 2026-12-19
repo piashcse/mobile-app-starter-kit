@@ -39,7 +39,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.header}>
-            <Text style={styles.emoji} accessibilityLabel={emojiLabel}>
+            <Text
+              style={styles.emoji}
+              accessibilityLabel={emojiLabel}
+              accessibilityRole={emojiLabel ? 'image' : undefined}
+              accessible={Boolean(emojiLabel)}
+            >
               {emoji}
             </Text>
             <Text style={styles.title}>{title}</Text>

@@ -1,10 +1,10 @@
 import path from 'path';
 import fs from 'fs-extra';
-import type { ProjectConfig } from '../../config.js';
+import type { ProjectConfig, TemplateContext } from '../../config.js';
 
 export async function generateKmpNativeFiles(
   config: ProjectConfig,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   const outputDir = config.outputDir;
   const packageName = config.packageName;

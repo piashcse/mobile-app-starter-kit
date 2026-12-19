@@ -1,0 +1,7 @@
+dist/
+node_modules/
+test-output/
+templates/
+.idea/
+coverage/
+package-lock.json

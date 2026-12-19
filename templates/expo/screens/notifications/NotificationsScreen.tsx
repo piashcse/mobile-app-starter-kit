@@ -16,7 +16,8 @@ export default function NotificationsScreen() {
   };
   const { data: notifications, isLoading } = useGetNotificationsQuery();
 
-  if (isLoading) return <LoadingSpinner fullScreen message={t('notifications.loading')} />;
+  if (isLoading)
+    return <LoadingSpinner fullScreen message={t('notifications.loading')} />;
 
   return (
     <ScreenWrapper>
@@ -64,19 +65,39 @@ export default function NotificationsScreen() {
   );
 }
 
-const useStyles = makeStyles((colors) => StyleSheet.create({
-  container: { flex: 1, padding: spacing.lg },
-  title: { ...typography.h1, color: colors.textPrimary, marginBottom: spacing.lg },
-  list: { gap: spacing.sm, paddingBottom: spacing.xxl },
-  card: { marginBottom: 0 },
-  unreadCard: { borderLeftWidth: 3, borderLeftColor: colors.primary },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs, gap: spacing.sm },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  cardTitle: { ...typography.subtitle, color: colors.textPrimary, flex: 1 },
-  unreadBadge: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
-  cardBody: { ...typography.bodySmall, color: colors.textSecondary, marginBottom: spacing.sm },
-  cardTime: { ...typography.caption, color: colors.textMuted },
-  empty: { alignItems: 'center', paddingTop: spacing.xxl },
-  emptyEmoji: { fontSize: 48, marginBottom: spacing.md },
-  emptyText: { ...typography.body, color: colors.textMuted },
-}));
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    container: { flex: 1, padding: spacing.lg },
+    title: {
+      ...typography.h1,
+      color: colors.textPrimary,
+      marginBottom: spacing.lg,
+    },
+    list: { gap: spacing.sm, paddingBottom: spacing.xxl },
+    card: { marginBottom: 0 },
+    unreadCard: { borderLeftWidth: 3, borderLeftColor: colors.primary },
+    cardHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: spacing.xs,
+      gap: spacing.sm,
+    },
+    dot: { width: 8, height: 8, borderRadius: 4 },
+    cardTitle: { ...typography.subtitle, color: colors.textPrimary, flex: 1 },
+    unreadBadge: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.primary,
+    },
+    cardBody: {
+      ...typography.bodySmall,
+      color: colors.textSecondary,
+      marginBottom: spacing.sm,
+    },
+    cardTime: { ...typography.caption, color: colors.textMuted },
+    empty: { alignItems: 'center', paddingTop: spacing.xxl },
+    emptyEmoji: { fontSize: 48, marginBottom: spacing.md },
+    emptyText: { ...typography.body, color: colors.textMuted },
+  })
+);

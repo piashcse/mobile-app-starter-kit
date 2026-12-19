@@ -5,10 +5,10 @@ import platform.Foundation.NSUserDefaults
 private val defaults: NSUserDefaults
     get() = NSUserDefaults.standardUserDefaults
 
-actual fun loadStoredLocale(): String? = defaults.stringForKey("mask.locale")
+actual fun loadStoredLocale(): String? = defaults.stringForKey("mobile_app_starter_kit.locale")
 
 actual fun saveStoredLocale(code: String) {
-    defaults.setObject(code, forKey = "mask.locale")
+    defaults.setObject(code, forKey = "mobile_app_starter_kit.locale")
 }
 
 actual fun systemLanguage(): String {

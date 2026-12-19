@@ -16,6 +16,32 @@ export interface ProjectConfig {
   screens: string[];
   packageName: string;
   outputDir: string;
+  /** Explicitly allow replacing an existing generated project directory. */
+  force?: boolean;
+}
+
+/**
+ * Values passed to Handlebars templates. Screen flags such as `hasSignIn`
+ * are added dynamically, so the index signature keeps templates flexible
+ * while known core fields stay strongly typed.
+ */
+export interface TemplateContext extends Record<string, unknown> {
+  projectName: string;
+  projectSlug: string;
+  appTitle: string;
+  dartPackage: string;
+  packageName: string;
+  framework: Framework;
+  screenIds: string[];
+  initialPath: string;
+  onboardingPath: string;
+  onboardingRoute: string;
+  postAuthPath: string;
+  postAuthRoute: string;
+  afterSignUpPath: string;
+  afterSignUpRoute: string;
+  canNavigateAfterAuth: boolean;
+  year: number;
 }
 
 export const FRAMEWORKS: {
@@ -137,6 +163,21 @@ export const DEFAULT_SCREENS = SCREENS.filter((s) => s.defaultIncluded).map(
 
 export const AUTH_SCREENS = ['signin', 'signup', 'forgot-password'] as const;
 
-export const MAIN_SCREENS = SCREENS.filter(
-  (s) => !AUTH_SCREENS.includes(s.id as (typeof AUTH_SCREENS)[number])
-).map((s) => s.id);
+export type AuthScreen = (typeof AUTH_SCREENS)[number];
+
+export function isAuthScreen(id: string): id is AuthScreen {
+  return (AUTH_SCREENS as readonly string[]).includes(id);
+}
+
+export const MAIN_SCREENS = SCREENS.filter((s) => !isAuthScreen(s.id)).map(
+  (s) => s.id
+);
+
+/**
+ * Screens that are valid destinations after authentication/onboarding.
+ * Onboarding is a pre-auth gate and change-password is an account utility, so
+ * neither should ever become the authenticated landing screen.
+ */
+export const PRIMARY_MAIN_SCREENS = MAIN_SCREENS.filter(
+  (id) => id !== 'onboarding' && id !== 'change-password'
+);

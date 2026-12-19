@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/design_tokens.dart';
+
 class AppInput extends StatefulWidget {
   final String? label;
   final String? hint;
@@ -67,14 +69,14 @@ class _AppInputState extends State<AppInput> {
             hintText: widget.hint,
             errorText: widget.errorText,
             prefixIcon: widget.prefixIcon != null
-                ? Icon(widget.prefixIcon, color: muted, size: 20)
+                ? Icon(widget.prefixIcon, color: muted, size: AppSizes.icon)
                 : null,
             suffixIcon: widget.obscureText
                 ? IconButton(
                     icon: Icon(
                       _isObscured ? Icons.visibility_off : Icons.visibility,
                       color: muted,
-                      size: 20,
+                      size: AppSizes.icon,
                     ),
                     tooltip: _isObscured
                         ? widget.showPasswordLabel

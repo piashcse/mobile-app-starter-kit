@@ -17,12 +17,7 @@ export const LanguageSwitcher: React.FC = () => {
           accessibilityRole="button"
           accessibilityState={{ selected: locale === entry.code }}
         >
-          <Text
-            style={[
-              styles.option,
-              locale === entry.code && styles.active,
-            ]}
-          >
+          <Text style={[styles.option, locale === entry.code && styles.active]}>
             {entry.nativeLabel}
           </Text>
         </Pressable>
@@ -31,15 +26,17 @@ export const LanguageSwitcher: React.FC = () => {
   );
 };
 
-const useStyles = makeStyles((colors) => StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-  },
-  label: { ...typography.bodySmall, color: colors.textMuted },
-  option: { ...typography.bodySmall, color: colors.primary },
-  active: { ...typography.label, color: colors.primary },
-}));
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.sm,
+    },
+    label: { ...typography.bodySmall, color: colors.textMuted },
+    option: { ...typography.bodySmall, color: colors.primary },
+    active: { ...typography.label, color: colors.primary },
+  })
+);

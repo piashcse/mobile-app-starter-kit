@@ -10,7 +10,7 @@ cd mobile-app-starter-kit
 npm install
 ```
 
-Requirements: **Node.js 22.13+**. Flutter and a JDK are only required when you verify those templates.
+Requirements: **Node.js 22.22.2+**. Flutter and a JDK are only required when you verify those templates.
 
 ## 2. Development
 
@@ -18,14 +18,14 @@ Requirements: **Node.js 22.13+**. Flutter and a JDK are only required when you v
 # Run the CLI from source
 npm run dev -- init --name TestApp --framework expo --yes --no-install
 
-# Build and typecheck
-npm run build
+# Format, lint, typecheck, test
+npm run format:check
+npm run lint
 npm run typecheck
-
-# Unit + generated-output tests
 npm test
 
-# Test the built CLI
+# Build and test the built CLI
+npm run build
 npm start -- list screens
 ```
 
@@ -40,14 +40,17 @@ cd test-output/expo && npm install && npx tsc --noEmit && npx expo prebuild --no
 
 # Flutter
 node dist/index.js init -n TestFlutter -f flutter -p com.test.flutter -o ./test-output/flutter --no-git --no-install
-cd test-output/flutter && flutter pub get && flutter analyze
+cd test-output/flutter && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test
 
 # KMP
 node dist/index.js init -n TestKmp -f kmp -p com.test.kmp -o ./test-output/kmp --no-git --no-install
-cd test-output/kmp && ./gradlew :androidApp:assembleDebug
+cd test-output/kmp && ./gradlew ktlintCheck :androidApp:assembleDebug :composeApp:testAndroidHostTest
 ```
 
-CI runs the same commands, plus `npm test`, on every pull request.
+For Expo also run `npm run lint`, `npm test`, and `npm run format:check`.
+For KMP, compile iOS Kotlin sources with `./gradlew :composeApp:compileKotlinIosSimulatorArm64`.
+
+CI runs the same checks plus `npm run format:check`, `npm run lint`, `npm run typecheck`, and `npm test`, on every pull request.
 
 ## 4. Project structure
 
@@ -79,8 +82,8 @@ test/                  # Unit tests + generated-output assertions
 2. Create templates in `templates/<framework>/screens/<screen-id>/`.
 3. Use the template naming conventions:
    - Expo: `<PascalName>Screen.tsx` (`.tsx.hbs` if it needs conditionals)
-   - Flutter: `presentation/<snake_name>_screen.dart`
-   - KMP: `view/<PascalName>Screen.kt` + optional `viewmodel/`
+   - Flutter: `presentation/<snake_name>_screen.dart` (`.dart.hbs` if it needs conditionals)
+   - KMP: `view/<PascalName>Screen.kt` (`.kt.hbs` if it needs conditionals) + optional `viewmodel/`
 4. Add the screen ID to the CI generation command if you want it compiled there.
 5. Run `npm test` and verify all three frameworks.
 
@@ -110,6 +113,9 @@ Available inside `.hbs` templates:
 | `hasSignIn`, `hasSignUp`, ...                                           | `true`/`false`          | Per-screen booleans                                                              |
 | `firstAuthScreen`, `firstMainScreen`, `initialScreen`, `postAuthScreen` | case object             | Routing helpers                                                                  |
 | `postAuthRoute`, `onboardingRoute`, `postAuthPath`, `onboardingPath`    | routes                  | Framework-appropriate destinations                                               |
+| `afterSignUpRoute`, `afterSignUpPath`                                   | routes                  | Destination after successful registration                                        |
+| `onboardingDestination`, `afterSignUpScreen`                            | case objects            | Screen metadata for onboarding/signup destinations                               |
+| `canNavigateAfterAuth`                                                  | boolean                 | Whether sign-in can navigate to a post-auth screen                               |
 
 > **Important:** only files ending in `.hbs` are rendered. Other files are copied
 > verbatim, so never put `{{...}}` in them. If a file contains JSX/Dart/Kotlin
@@ -130,7 +136,8 @@ Available inside `.hbs` templates:
 - Validate all user input once, centrally.
 - Never interpolate user input into a shell command — use `spawnSync` with an argument array.
 - Keep generated projects free of absolute machine paths and build caches.
-- Run `npm run format` before committing.
+- Run `npm run check` (format:check, lint, typecheck, tests) before committing.
+- Use `--yes` when running `add` in non-interactive scripts.
 
 ## 8. Pull requests
 

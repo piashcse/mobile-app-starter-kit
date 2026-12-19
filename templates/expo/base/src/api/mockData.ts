@@ -98,7 +98,7 @@ export const mockData = {
       {
         id: 3,
         title: 'Security Alert',
-        body: 'A new device was used to sign in to your account. If this wasn\'t you, please change your password.',
+        body: "A new device was used to sign in to your account. If this wasn't you, please change your password.",
         read: false,
         createdAt: '2025-03-26T09:15:00Z',
         type: 'warning',

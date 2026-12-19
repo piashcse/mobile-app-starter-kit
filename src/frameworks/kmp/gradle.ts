@@ -1,22 +1,25 @@
 import path from 'path';
 import fs from 'fs-extra';
-import type { ProjectConfig } from '../../config.js';
+import type { ProjectConfig, TemplateContext } from '../../config.js';
 
-const KOTLIN_VERSION = '2.4.21';
-const COMPOSE_VERSION = '1.12.2';
-const AGP_VERSION = '9.5.2';
-const KTOR_VERSION = '3.6.1';
+const KOTLIN_VERSION = '2.5.0';
+const COMPOSE_VERSION = '1.13.0';
+const COMPOSE_MATERIAL3_VERSION = '1.13.0';
+const AGP_VERSION = '9.5.3';
+const KTOR_VERSION = '3.6.3';
 const NAVIGATION_VERSION = '1.2.0';
 const COROUTINES_VERSION = '1.11.0';
 const SERIALIZATION_VERSION = '1.13.0';
 const ACTIVITY_COMPOSE_VERSION = '1.13.0';
+const KTLINT_VERSION = '15.0.1';
 const COMPILE_SDK = '37';
+const COMPILE_SDK_MINOR = '1';
 const MIN_SDK = '24';
 const TARGET_SDK = '37';
 
 export async function generateKmpBuildFiles(
   config: ProjectConfig,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   const outputDir = config.outputDir;
   const projectName = String(context.projectName);
@@ -82,7 +85,7 @@ kotlin.code.style=official
 agp = "${AGP_VERSION}"
 kotlin = "${KOTLIN_VERSION}"
 compose-multiplatform = "${COMPOSE_VERSION}"
-compose-material3 = "1.9.0"
+compose-material3 = "${COMPOSE_MATERIAL3_VERSION}"
 ktor = "${KTOR_VERSION}"
 navigation3 = "${NAVIGATION_VERSION}"
 kotlinx-coroutines = "${COROUTINES_VERSION}"
@@ -115,7 +118,7 @@ composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "k
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version = "14.2.0" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version = "${KTLINT_VERSION}" }
 `;
   await fs.ensureDir(path.join(outputDir, 'gradle'));
   await fs.writeFile(
@@ -149,9 +152,11 @@ kotlin {
 
     android {
         namespace = "${packageName}.shared"
-        compileSdk = libs.versions.android.compileSdk
-            .get()
-            .toInt()
+        compileSdk {
+            version = release(${COMPILE_SDK}) {
+                minorApiLevel = ${COMPILE_SDK_MINOR}
+            }
+        }
         minSdk = libs.versions.android.minSdk
             .get()
             .toInt()
@@ -230,9 +235,11 @@ ktlint {
 
 android {
     namespace = "${packageName}"
-    compileSdk = libs.versions.android.compileSdk
-        .get()
-        .toInt()
+    compileSdk {
+        version = release(${COMPILE_SDK}) {
+            minorApiLevel = ${COMPILE_SDK_MINOR}
+        }
+    }
 
     defaultConfig {
         applicationId = "${packageName}"
@@ -278,7 +285,7 @@ dependencies {
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:label="${String(context.appTitle)}"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">

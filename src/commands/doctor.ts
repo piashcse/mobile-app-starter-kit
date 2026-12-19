@@ -20,7 +20,7 @@ const TOOLS: ToolCheck[] = [
     command: 'node',
     args: ['--version'],
     required: true,
-    hint: 'Install Node.js 22.13 or newer from https://nodejs.org',
+    hint: 'Install Node.js 22.22.2 or newer from https://nodejs.org',
   },
   {
     name: 'npm',
@@ -93,7 +93,7 @@ function parseNodeVersion(version: string): number[] {
 
 function nodeIsSupported(version: string): boolean {
   const [major = 0, minor = 0] = parseNodeVersion(version);
-  return major > 22 || (major === 22 && minor >= 13);
+  return major > 22 || (major === 22 && minor >= 22);
 }
 
 export function doctorCommand(): void {
@@ -109,32 +109,30 @@ export function doctorCommand(): void {
     if (tool.name === 'Node.js') nodeDetail = result.detail;
 
     if (result.ok) {
-      console.log(
-        `  ${chalk.green('✔')} ${label} ${chalk.gray(result.detail)}`
-      );
+      logger.log(`  ${chalk.green('✔')} ${label} ${chalk.gray(result.detail)}`);
     } else if (tool.required) {
       requiredFailures += 1;
-      console.log(`  ${chalk.red('✖')} ${label} ${chalk.red('not found')}`);
-      console.log(`    ${chalk.gray(tool.hint)}`);
+      logger.log(`  ${chalk.red('✖')} ${label} ${chalk.red('not found')}`);
+      logger.log(`    ${chalk.gray(tool.hint)}`);
     } else {
-      console.log(
+      logger.log(
         `  ${chalk.yellow('⚠')} ${label} ${chalk.gray('not found (optional)')}`
       );
-      console.log(`    ${chalk.gray(tool.hint)}`);
+      logger.log(`    ${chalk.gray(tool.hint)}`);
     }
   }
 
   logger.blank();
 
   if (!nodeDetail) {
-    logger.error('Node.js is required. Install Node.js 22.13 or newer.');
+    logger.error('Node.js is required. Install Node.js 22.22.2 or newer.');
     process.exitCode = 1;
     return;
   }
 
   if (!nodeIsSupported(nodeDetail)) {
     logger.error(
-      `Node.js ${nodeDetail} is too old. Mobile App Starter Kit requires Node.js 22.13 or newer.`
+      `Node.js ${nodeDetail} is too old. Mobile App Starter Kit requires Node.js 22.22.2 or newer.`
     );
     process.exitCode = 1;
     return;
@@ -168,9 +166,13 @@ export function doctorCommand(): void {
           : chalk.gray('none installed')
       }`
     );
-    if (platforms.length > 0 && !platforms.includes('android-36')) {
+    const hasRequiredPlatform = platforms.some(
+      (platform) =>
+        platform === 'android-37' || platform.startsWith('android-37.')
+    );
+    if (platforms.length > 0 && !hasRequiredPlatform) {
       logger.warn(
-        'android-36 is not installed; KMP and Expo native builds may fail.'
+        'Android SDK platform 37 is not installed; KMP and Expo native builds may fail.'
       );
     }
   } catch {

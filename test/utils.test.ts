@@ -12,6 +12,9 @@ import {
   validateProjectName,
   validateScreens,
 } from '../src/utils/validator.js';
+import { assertSafeOutputDir } from '../src/generator.js';
+import os from 'os';
+import path from 'path';
 
 describe('screenIdToCases', () => {
   it('keeps compound screen symbol casing intact', () => {
@@ -63,6 +66,22 @@ describe('project name derivation', () => {
     expect(deriveProjectNames('class').packageName).toBe(
       'com.example.classapp'
     );
+  });
+});
+
+describe('output directory safety', () => {
+  it('rejects dangerous output locations', () => {
+    expect(() => assertSafeOutputDir(process.cwd())).toThrow(/current working/);
+    expect(() => assertSafeOutputDir(os.homedir())).toThrow(/home directory/);
+    expect(() => assertSafeOutputDir(path.parse(process.cwd()).root)).toThrow(
+      /filesystem root/
+    );
+  });
+
+  it('allows a nested project directory', () => {
+    expect(() =>
+      assertSafeOutputDir(path.join(process.cwd(), 'my-new-app'))
+    ).not.toThrow();
   });
 });
 

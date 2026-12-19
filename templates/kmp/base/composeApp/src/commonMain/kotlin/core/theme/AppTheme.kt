@@ -19,6 +19,13 @@ import core.i18n.LocaleController
 
 class AppThemeController(initialDark: Boolean) {
     var isDark by mutableStateOf(initialDark)
+
+    fun setDarkMode(value: Boolean) {
+        isDark = value
+        saveStoredDarkTheme(value)
+    }
+
+    fun toggle() = setDarkMode(!isDark)
 }
 
 val LocalAppThemeController = staticCompositionLocalOf<AppThemeController> {
@@ -30,7 +37,9 @@ fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val themeController = remember { AppThemeController(darkTheme) }
+    val themeController = remember {
+        AppThemeController(loadStoredDarkTheme() ?: darkTheme)
+    }
     val localeController = remember { LocaleController() }
     val colorScheme = if (themeController.isDark) DarkColorScheme else LightColorScheme
 

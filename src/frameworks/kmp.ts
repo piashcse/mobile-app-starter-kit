@@ -1,6 +1,6 @@
 import path from 'path';
 import fs from 'fs-extra';
-import type { ProjectConfig } from '../config.js';
+import type { ProjectConfig, TemplateContext } from '../config.js';
 import {
   getTemplatesDir,
   copyTemplateDir,
@@ -15,7 +15,7 @@ import { generateKmpViewModels } from './kmp/viewmodels.js';
 
 export async function generateKmpProject(
   config: ProjectConfig,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   const templatesDir = getTemplatesDir();
   const baseDir = path.join(templatesDir, 'kmp', 'base');

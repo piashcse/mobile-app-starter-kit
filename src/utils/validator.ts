@@ -42,8 +42,11 @@ export function parseScreenList(value: string | undefined): string[] {
 }
 
 export function validatePackageName(packageName: string): boolean {
-  // Must match: com.example.appname
-  if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){1,}$/.test(packageName)) {
+  // Must match at least: example.app (reverse-domain identifier).
+  if (
+    packageName.length > 150 ||
+    !/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){1,}$/.test(packageName)
+  ) {
     return false;
   }
   return packageName

@@ -55,6 +55,7 @@ ${kmpColor('Error', darkColors.error)}
 ${kmpColor('Info', darkColors.info)}
 ${kmpColor('GradientStart', darkColors.gradientStart)}
 ${kmpColor('GradientEnd', darkColors.gradientEnd)}
+    val Overlay = Color(0x80000000)
 
     // Light palette
 ${kmpColor('BackgroundLight', lightColors.background)}
@@ -65,6 +66,7 @@ ${kmpColor('TextSecondaryLight', lightColors.textSecondary)}
 ${kmpColor('TextMutedLight', lightColors.textMuted)}
 ${kmpColor('BorderLight', lightColors.border)}
 ${kmpColor('OnPrimaryLight', lightColors.onPrimary)}
+    val OverlayLight = Color(0x660F172A)
 }
 
 val LightColorScheme = lightColorScheme(
@@ -134,7 +136,11 @@ object AppRadii {
 object AppSizes {
     val buttonHeight = ${componentTokens.buttonHeight}.dp
     val buttonRadius = ${componentTokens.buttonRadius}.dp
+    val buttonLabelSize = ${componentTokens.buttonLabelSize}.dp
     val inputHeight = ${componentTokens.inputHeight}.dp
+    val inputRadius = ${componentTokens.inputRadius}.dp
+    val inputBorderWidth = ${componentTokens.inputBorderWidth}.dp
+    val cardRadius = ${componentTokens.cardRadius}.dp
     val cardPadding = ${componentTokens.cardPadding}.dp
     val screenPadding = ${componentTokens.screenPadding}.dp
     val sectionGap = ${componentTokens.sectionGap}.dp
@@ -172,14 +178,14 @@ val AppTypography = Typography(
     'composeResources'
   );
 
+  // Compose Multiplatform resources only unescape \\n, \\t, \\uXXXX and \\\\;
+  // apostrophes and quotes must stay literal (XML only needs &, <, > escaped).
   const escapeResource = (value: string): string =>
     value
       .replace(/\\/g, '\\\\')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '\\"')
-      .replace(/'/g, "\\'")
       .replace(/\{\w+\}/g, '%s')
       .replace(/\n/g, '\\n');
 

@@ -9,8 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
 import app.generated.resources.*
+import core.theme.AppSizes
+import core.theme.AppSpacing
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -38,7 +39,7 @@ fun AppInput(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 6.dp),
+                modifier = Modifier.padding(bottom = AppSpacing.xs),
             )
         }
 
@@ -69,7 +70,7 @@ fun AppInput(
             } else {
                 null
             },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(AppSizes.inputRadius),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
@@ -87,10 +88,10 @@ fun AppInput(
                 text = error,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                modifier = Modifier.padding(top = AppSpacing.xs, start = AppSpacing.xs),
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(AppSpacing.sm))
     }
 }

@@ -1,19 +1,25 @@
 package core.api
 
+import core.auth.AuthSession
 import core.config.AppConfig
 import core.error.AppError
 import core.error.AppException
 import core.observability.AppLogger
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
 /**
@@ -27,6 +33,11 @@ class ApiClient {
         HttpClient {
             install(ContentNegotiation) {
                 json(json)
+            }
+            install(HttpTimeout) {
+                requestTimeoutMillis = 15_000
+                connectTimeoutMillis = 10_000
+                socketTimeoutMillis = 15_000
             }
         }
     }
@@ -43,6 +54,7 @@ class ApiClient {
 
         return remote {
             val response = client.post("${AppConfig.apiBaseUrl}/auth/login") {
+                authHeader()
                 contentType(ContentType.Application.Json)
                 setBody(LoginRequest(email, password))
             }
@@ -64,6 +76,7 @@ class ApiClient {
         }
         return remote {
             val response = client.post("${AppConfig.apiBaseUrl}/auth/register") {
+                authHeader()
                 contentType(ContentType.Application.Json)
                 setBody(RegisterRequest(name, email, password))
             }
@@ -80,6 +93,7 @@ class ApiClient {
         }
         return remote {
             val response = client.post("${AppConfig.apiBaseUrl}/auth/forgot-password") {
+                authHeader()
                 contentType(ContentType.Application.Json)
                 setBody(mapOf("email" to email))
             }
@@ -95,7 +109,9 @@ class ApiClient {
             return Result.success(MockData.userProfile)
         }
         return remote {
-            val response = client.get("${AppConfig.apiBaseUrl}/user/profile")
+            val response = client.get("${AppConfig.apiBaseUrl}/user/profile") {
+                authHeader()
+            }
             if (!response.status.isSuccess()) {
                 throw AppException(AppError.Server(response.status.value))
             }
@@ -109,7 +125,9 @@ class ApiClient {
             return Result.success(MockData.faqItems)
         }
         return remote {
-            val response = client.get("${AppConfig.apiBaseUrl}/faq")
+            val response = client.get("${AppConfig.apiBaseUrl}/faq") {
+                authHeader()
+            }
             if (!response.status.isSuccess()) {
                 throw AppException(AppError.Server(response.status.value))
             }
@@ -123,7 +141,9 @@ class ApiClient {
             return Result.success(MockData.notifications)
         }
         return remote {
-            val response = client.get("${AppConfig.apiBaseUrl}/notifications")
+            val response = client.get("${AppConfig.apiBaseUrl}/notifications") {
+                authHeader()
+            }
             if (!response.status.isSuccess()) {
                 throw AppException(AppError.Server(response.status.value))
             }
@@ -141,6 +161,7 @@ class ApiClient {
         }
         return remote {
             val response = client.post("${AppConfig.apiBaseUrl}/auth/change-password") {
+                authHeader()
                 contentType(ContentType.Application.Json)
                 setBody(ChangePasswordRequest(current, newPass))
             }
@@ -150,10 +171,18 @@ class ApiClient {
         }
     }
 
+    private fun HttpRequestBuilder.authHeader() {
+        AuthSession.currentToken?.let { token ->
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+    }
+
     private suspend inline fun <T> remote(block: () -> T): Result<T> {
         AppLogger.debug("API request")
         return try {
             Result.success(block())
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: AppException) {
             AppLogger.error("API error", error)
             Result.failure(error)
@@ -161,5 +190,9 @@ class ApiClient {
             AppLogger.error("Network error", error)
             Result.failure(AppException(AppError.Network))
         }
+    }
+
+    fun close() {
+        client.close()
     }
 }

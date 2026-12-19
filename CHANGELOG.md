@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here.
 
+## 2.2.0 — 2026-12-19
+
+### Fixed
+
+- Flutter signup template is rendered correctly (no literal `{{onboardingPath}}`), validates all fields, and preserves the API token in secure storage.
+- Authentication, onboarding, and post-auth routing is consistent across Expo, Flutter, and KMP; `change-password` and onboarding are no longer post-auth landing screens.
+- KMP onboarding/signup navigate to sign-in, auth/theme persistence is implemented, and Compose resource escaping no longer emits literal backslashes.
+- Flutter no longer logs request bodies in release builds, FAQ/notifications honor `USE_MOCK_API`, and dark-mode toggle works from system mode.
+- Expo primary button sizing, route ordering, back navigation, and localized route titles fixed.
+- `init --force` safely replaces only generated projects, generation is staged atomically, and signal cleanup removes partial writes.
+
+### Changed
+
+- Updated Expo (SDK 58.1.4, RN 0.88.2, expo-router 58.1.1, react-native-web), Flutter (go_router 18.2.1, cached_network_image 4.1.2, material_ui 1.14.0), and KMP (Kotlin 2.5.0, Compose MP 1.13.0, AGP 9.5.3, Gradle 9.9.4, ktlint 15.0.1) dependencies.
+- Updated root CLI dependencies and added TypeScript/ESLint/Prettier `check` tooling; CI adds format/lint/typecheck gates, full screen coverage, and KMP iOS compile verification.
+- `add` preserves user-edited files using generated file hashes and requires `--yes` in non-interactive mode.
+- Generated projects use centralized storage keys, localized errors, and improved accessibility semantics.
+
 ## 2.1.0 — 2026-11-21
 
 ### Changed

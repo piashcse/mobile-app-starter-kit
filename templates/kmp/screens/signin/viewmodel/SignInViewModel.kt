@@ -2,6 +2,7 @@ package features.signin.viewmodel
 
 import core.api.ApiClient
 import core.api.LoginResponse
+import core.auth.AuthSession
 import core.error.AppError
 import core.error.toAppError
 import core.observability.AnalyticsProvider
@@ -48,6 +49,7 @@ class SignInViewModel(private val apiClient: ApiClient) : BaseViewModel() {
             _state.value = current.copy(loginState = UiState.Loading)
             apiClient.login(current.email.trim(), current.password)
                 .onSuccess { response ->
+                    AuthSession.signIn(response.token)
                     _state.value = _state.value.copy(
                         loginState = UiState.Success(response),
                     )

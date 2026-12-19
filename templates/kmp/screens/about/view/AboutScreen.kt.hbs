@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import core.components.AppCard
+import core.config.AppConfig
 import core.theme.AppSizes
 import core.theme.AppSpacing
 
@@ -39,7 +40,7 @@ fun AboutScreen() {
             color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
-            stringResource(Res.string.common_version, "1.0.0"),
+            stringResource(Res.string.common_version, AppConfig.appVersion),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -57,13 +58,13 @@ fun AboutScreen() {
             InfoRow(
                 "🌐",
                 stringResource(Res.string.common_website),
-                "https://example.com",
+                AppConfig.website,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             InfoRow(
                 "📧",
                 stringResource(Res.string.common_support),
-                "support@example.com",
+                AppConfig.supportEmail,
             )
         }
     }

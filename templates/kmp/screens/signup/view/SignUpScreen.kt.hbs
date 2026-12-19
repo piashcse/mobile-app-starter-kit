@@ -98,6 +98,7 @@ fun SignUpScreen(
             isLoading = state.registerState is UiState.Loading,
         )
 
+{{#if hasSignIn}}
         Spacer(Modifier.height(AppSpacing.md))
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -112,5 +113,6 @@ fun SignUpScreen(
                 onClick = onNavigateToSignIn,
             )
         }
+{{/if}}
     }
 }

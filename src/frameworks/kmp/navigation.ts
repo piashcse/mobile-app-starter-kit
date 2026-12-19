@@ -1,11 +1,11 @@
 import path from 'path';
 import fs from 'fs-extra';
-import type { ProjectConfig } from '../../config.js';
-import { screenIdToCases } from '../../utils/file.js';
+import type { ProjectConfig, TemplateContext } from '../../config.js';
+import { screenIdFromCases, screenIdToCases } from '../../utils/file.js';
 
 export async function generateKmpNavigation(
   config: ProjectConfig,
-  context: Record<string, unknown>
+  context: TemplateContext
 ): Promise<void> {
   const navDir = path.join(
     config.outputDir,
@@ -31,9 +31,14 @@ export async function generateKmpNavigation(
 
   const pushTo = (id: string) => `backStack.add(${screenIdToCases(id).pascal})`;
 
-  const postAuthId = getScreenIdFromCases(context.postAuthScreen);
-  const startId = getScreenIdFromCases(context.initialScreen);
+  const postAuthId = screenIdFromCases(context.postAuthScreen);
+  const onboardingId = screenIdFromCases(context.onboardingDestination);
+  const afterSignUpId = screenIdFromCases(context.afterSignUpScreen);
+  const startId = screenIdFromCases(context.initialScreen);
   const startDest = startId ? screenIdToCases(startId).pascal : 'SignIn';
+  const postAuthDest = postAuthId
+    ? screenIdToCases(postAuthId).pascal
+    : startDest;
 
   const formatArgs = (args: string[]): string => {
     if (args.length === 0) return '()';
@@ -69,9 +74,9 @@ export async function generateKmpNavigation(
     }
 
     if (screenId === 'signup') {
-      if (postAuthId && postAuthId !== 'signup') {
+      if (afterSignUpId && afterSignUpId !== 'signup') {
         args.push(
-          `onSuccess = { resetTo(${screenIdToCases(postAuthId).pascal}) }`
+          `onSuccess = { resetTo(${screenIdToCases(afterSignUpId).pascal}) }`
         );
       }
       if (selected.has('signin')) {
@@ -88,9 +93,9 @@ export async function generateKmpNavigation(
     }
 
     if (screenId === 'onboarding') {
-      if (postAuthId && postAuthId !== 'onboarding') {
+      if (onboardingId && onboardingId !== 'onboarding') {
         args.push(
-          `onFinish = { resetTo(${screenIdToCases(postAuthId).pascal}) }`
+          `onFinish = { resetTo(${screenIdToCases(onboardingId).pascal}) }`
         );
       }
     }
@@ -100,7 +105,10 @@ export async function generateKmpNavigation(
         args.push(`onNavigateToSettings = { ${pushTo('settings')} }`);
       }
       if (selected.has('signin')) {
-        args.push('onSignOut = { resetTo(SignIn) }');
+        args.push(`onSignOut = {
+    AuthSession.signOut()
+    resetTo(SignIn)
+}`);
       }
     }
 
@@ -151,6 +159,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import core.auth.AuthSession
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -174,7 +183,12 @@ private val navConfig = SavedStateConfiguration {
 
 @Composable
 fun AppNavigation() {
-    val backStack = rememberNavBackStack(navConfig, ${startDest})
+    val startDestination: NavKey = if (AuthSession.isAuthenticated) {
+        ${postAuthDest}
+    } else {
+        ${startDest}
+    }
+    val backStack = rememberNavBackStack(navConfig, startDestination)
 
     val resetTo: (NavKey) -> Unit = { route ->
         backStack.clear()
@@ -203,10 +217,4 @@ ${entries.join('\n\n')}
     navContent,
     'utf-8'
   );
-}
-
-function getScreenIdFromCases(value: unknown): string | null {
-  if (!value || typeof value !== 'object') return null;
-  const kebab = (value as { kebab?: string }).kebab;
-  return typeof kebab === 'string' ? kebab : null;
 }
